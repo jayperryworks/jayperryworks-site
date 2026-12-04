@@ -35,7 +35,7 @@ export type OKLCHColor =
 export type Theme = {
 	[key in ColorRoles]: HexColor | CSSVariable | OKLCHColor;
 } & {
-	mode: string;
+	mode: 'default' | 'light' | 'dark';
 };
 
 // --- layout and UI ---

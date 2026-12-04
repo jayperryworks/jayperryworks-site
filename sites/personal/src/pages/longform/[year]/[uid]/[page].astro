@@ -38,8 +38,9 @@ import type {
 export async function getStaticPaths({ paginate }) {
 	const projectsResponse = await fetchContent('longform', { env: 'dev' });
 
-	// Loop over each project and create a massaged list of chapters to be paginated
-	return projectsResponse.reduce((result, project) => {
+	try {
+		// Loop over each project and create a massaged list of chapters to be paginated
+		return projectsResponse.reduce((result, project) => {
 		const {
 			title,
 			subtitle,
@@ -119,6 +120,9 @@ export async function getStaticPaths({ paginate }) {
 		result.push(...pages);
 		return result;
 	}, []);
+	} catch(error) {
+		throw new Error('Error generating longform chapters', error);
+	}
 }
 
 const {
@@ -140,7 +144,7 @@ const {
 	number,
 	seo,
 	subtitle,
-	theme,
+	colorTheme: theme,
 	title,
 	type,
 } = data[0];

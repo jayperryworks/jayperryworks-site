@@ -1,4 +1,5 @@
 import { oklch, formatCss } from 'culori';
+import { ColorTheme } from './kirby/types';
 
 // some brand colors (hues) that define preset themes
 export const presetHues = {
@@ -35,6 +36,7 @@ export function hexToOKLCH(hex) {
 
 /**
  * Determine if the provided theme provides a dark mode
+ * @param {ColorTheme} [theme={}] - Color theme data
  * @returns {boolean}
  */
 export function hasDarkMode(theme = {}) {
@@ -49,36 +51,50 @@ export function hasDarkMode(theme = {}) {
 	// if a custom theme is provided, we don't use any defaults (execept relative tokens).
 	// if the custom theme object has only one item, then that mode must apply
 	// all the time, so we use no dark mode.
-	return custom?.length > 1;
+	return custom?.length > 1 && custom?.includes(({ mode }) => mode == 'dark');
 }
 
 /**
  * Create CSS variables from the name, hue, and/or custom props
  *
- * @param {object} [theme] - theme data
- * @param {boolean} [inherit=false] - should the theme inherit the parent theme?
+ * @param {object} [options] - named params
+ * @param {ColorTheme} [...options.theme] - color theme data
+ * @param {boolean} [options.inherit=false] - should the theme inherit the parent theme?
  * @returns {string[]} - an array of css variable definitions, e.g. --base-h: 100deg;
  */
 export function setThemeStyle(options = {}) {
-	const { name, hue, custom, inherit = false } = options;
+	const {
+		preset,
+		customBase,
+		customThemes,
+		disableThemeSwitching = false,
+		inherit = false,
+	} = options;
+
 	let styles = [];
 
-	// if a theme name is passed as a prop, assign a default hue to the base-h variable
-	if (name) styles.push(setBaseHue(presetHues[name.toLowerCase()]));
+	// if a theme preset name is passed as a prop, assign a default hue to the base-h variable
+	if (preset) {
+		const hueDeg = presetHues[preset.toLowerCase()];
+		if (hueDeg) {
+			styles.push(setBaseHue(hueDeg));
+		} else {
+			throw new Error('The theme name does not match any configured color themes.');
+		}
+	}
 
 	// if a custom hue is passed as a prop, assign it to the base-h variable
-	if (hue) styles.push(setBaseHue(hue));
+	if (customBase) styles.push(setBaseHue(customBase));
 
-	if (custom?.length > 0) {
+	if (customThemes?.length > 0) {
 		// if custom color roles are passed as a prop, assign role variables for each
 		// that match the tokens in the local styles below
-		for (const item of custom) {
-			const { primary: theme } = item;
+		for (const theme of customThemes) {
 			// Default to "Light" - the CMS may pass null if the field hasn't been modified
-			let mode = theme?.mode || 'light';
+			let mode = theme?.mode || 'default';
 			// If there's only one item in the custom theme object,
-			// the mode is always 'light', because it must be used all the time
-			if (custom.length === 1) mode = 'light';
+			// the mode is always 'default', because it must be used all the time
+			if (customThemes.length === 1) mode = 'default';
 
 			for (const role in theme) {
 				// if the role value isn't undefined/false
@@ -102,5 +118,6 @@ export function setThemeStyle(options = {}) {
 
 	// if all else fails (no props have been passed in), use the default base hue
 	if (styles.length === 0 && !inherit) styles.push(setBaseHue(DEFAULT_HUE));
+	console.log(styles);
 	return styles.join('');
 }

@@ -1,3 +1,5 @@
+import { ThemeNames, Theme, HexColor, OKLCHColor } from '../types';
+
 type ImageSize = 'small' | 'medium' | 'large' | 'xlarge';
 type ImageFormat = 'avif' | 'webp' | 'jpg' | 'png' | 'svg';
 
@@ -18,4 +20,11 @@ export interface ImageSource {
 export interface Footnote {
 	id: string | number;
 	text: string; // markdown with HTML entities/punctuation
+}
+
+export interface ColorTheme {
+	preset?: ThemeNames | null;
+	customBase?: HexColor | OKLCHColor | null; // color hex code
+	customThemes?: Theme[];
+	disableThemeSwitching?: boolean;
 }

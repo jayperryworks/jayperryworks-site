@@ -17,7 +17,8 @@ import ColorTheme from '@shared/components/meta/ColorTheme.astro';
 import Head from '@shared/components/meta/Head.astro';
 
 // --- types ---
-import type { SEOContent, ThemeNames, Theme } from '@shared/lib/types';
+import type { SEOContent, ThemeNames } from '@shared/lib/types';
+import type { ColorTheme as Theme } from '@shared/lib/kirby/types';
 
 // --- props ---
 const { pageTitle, seo = {}, theme } = Astro.props;
@@ -39,11 +40,17 @@ const RSS = [
 
 /**
  * Create a color theme object for the Theme component
- * @returns {Partial<Theme>}
+ * @returns {Theme}
  */
 function setTheme() {
 	if (theme) {
-		if (typeof theme === 'string') return { name: theme };
+		// TEMP - convert deprecated Prismic data to new Kirby format
+		if (typeof theme === 'string') return { preset: theme };
+		if (theme.hue) return { customBase: theme.hue };
+		if (theme.custom && theme.custom.length > 0) {
+			return { customThemes: theme.custom.map(({ primary }) => primary) };
+		}
+
 		return theme;
 	}
 }
