@@ -79,9 +79,11 @@ User-agent: FacebookBot
 User-agent: facebookexternalhit
 User-agent: Factset_spyderbot
 User-agent: FirecrawlAgent
+User-agent: FreeSerpAIBot
 User-agent: FriendlyCrawler
 User-agent: GeistHaus-PageFetcher
 User-agent: Gemini-Deep-Research
+User-agent: GeneralRetrievalBot
 User-agent: Google-Agent
 User-agent: Google-CloudVertexBot
 User-agent: Google-Extended
@@ -183,6 +185,8 @@ User-agent: SemrushBot-SWA
 User-agent: Shap-User
 User-agent: ShapBot
 User-agent: Sidetrade indexer bot
+User-agent: Sofya-User
+User-agent: SofyaBot
 User-agent: Spider
 User-agent: TavilyBot
 User-agent: Terra Cotta
