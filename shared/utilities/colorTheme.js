@@ -118,6 +118,5 @@ export function setThemeStyle(options = {}) {
 
 	// if all else fails (no props have been passed in), use the default base hue
 	if (styles.length === 0 && !inherit) styles.push(setBaseHue(DEFAULT_HUE));
-	console.log(styles);
 	return styles.join('');
 }
