@@ -28,7 +28,7 @@ const {
 	text,
 	class: className = '',
 	color = 'primary',
-	prominence = 'default',
+	width = 'default',
 } = Astro.props;
 
 const { dimensions, versions } = image;
@@ -44,7 +44,7 @@ const maskImageVariables = Object.keys(versions).map((width, index) => {
 <RevealOnScroll>
 	<aside
 		class={['pullquote', className].join(' ')}
-		data-width={prominence}
+		data-width={width}
 		role="presentation"
 		style={[
 			`--aspect: ${dimensions.ratio};`,

@@ -40,18 +40,22 @@ export function hexToOKLCH(hex) {
  * @returns {boolean}
  */
 export function hasDarkMode(theme = {}) {
-	const { custom, hue, name } = theme;
+	const { preset, customBase, customThemes, disableThemeSwitching } = theme;
+
+	// if theme switching (a default and dark mode) has been disabled,
+	// stop here
+	if (disableThemeSwitching) return false;
 
 	// if a theme name or custom hue are provided, use the default dark theme tokens
-	if (name || hue) return true;
+	if (preset || customBase) return true;
 
 	// if nothing is provided, use the default hue and the default dark theme tokens
-	if (!custom || custom?.length == 0) return true;
+	if (!customThemes || customThemes?.length == 0) return true;
 
 	// if a custom theme is provided, we don't use any defaults (execept relative tokens).
 	// if the custom theme object has only one item, then that mode must apply
 	// all the time, so we use no dark mode.
-	return custom?.length > 1 && custom?.includes(({ mode }) => mode == 'dark');
+	return customThemes?.length > 1 && customThemes?.some(({ mode }) => mode === 'dark');
 }
 
 /**

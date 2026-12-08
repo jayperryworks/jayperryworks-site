@@ -34,7 +34,6 @@ const {
 	attribution,
 	border,
 	caption,
-	frame = 'none',
 	class: className,
 	fit,
 	useImageAspectRatio,
@@ -50,10 +49,10 @@ const {
 			{
 				image && (
 					<ImageFrame
+						frame={image?.frame || 'none'}
 						source={image}
 						{border}
 						{fit}
-						{frame}
 						{useImageAspectRatio}
 					/>
 				)
