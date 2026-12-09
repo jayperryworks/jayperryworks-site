@@ -286,7 +286,7 @@ const bottomCallouts = project.callouts.filter(({ placement, show }) => {
 			)}
 
 			<!-- body -->
-			<BlockList {body} showLedeStyle />
+			<BlockList blocks={body} />
 
 			{
 				project.status === 'Finished'

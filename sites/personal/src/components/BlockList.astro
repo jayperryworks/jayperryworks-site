@@ -3,26 +3,27 @@
  * Block List component
  * @description render blocks from content data in a stack
  *
- * @param {object[]} body - list of blocks to render
- * @param {boolean} [showLedeStyle=false] - display the first paragraph with special styling
+ * @param {BlockType[]} blocks - list of blocks to render
  * @param {string} [class] - append classes to the container
+ * @param {[key: string]: any} - append attributes to the container
  */
-// assets
+
+// --- assets ---
 import '@shared/styles/tokens/borders.css';
 import '@shared/styles/tokens/contentWidth.css';
 import '@shared/styles/tokens/spacing.css';
 import '@shared/styles/tokens/type.css';
 
-// components
-import Block from '@local/components/Block.astro';
-
-// utils
-import { reset as resetSidenoteCount } from '@shared/lib/sidenotes';
-
-// types
+// --- types ---
 import type { Block as BlockType } from '@shared/lib/types';
 
-const { body, class: className = '', showLedeStyle = false } = Astro.props;
+// --- components ---
+import Block from '@local/components/Block.astro';
+
+// --- utils ---
+import { reset as resetSidenoteCount } from '@shared/lib/sidenotes';
+
+const { blocks, class: className = '', ...attr } = Astro.props;
 
 // reset the global sidenote count to 0
 // -> if there are sidenotes on this page, they will be numbered with 1, 2, etc.
@@ -34,7 +35,7 @@ resetSidenoteCount();
  * @param {string} type - the type of block
  * @returns {string}
  */
-function getBlockClass(type) {
+function setBlockTypeAttr(type) {
 	const classes = {
 		passage: 'text',
 		blockQuote: 'text',
@@ -42,24 +43,7 @@ function getBlockClass(type) {
 		aside: 'text',
 	};
 
-	if (classes[type]) return `block ${classes[type]}`;
-	return 'block';
-}
-
-/**
- * Add a class to the first passage if the page has a 'lede' paragraph
- * @function
- * @param {BlockType} block
- * @returns {boolean}
- */
-function getLedeClass(block) {
-	if (showLedeStyle) {
-		const firstPassage = body.find((block) => {
-			return block.type === 'passage';
-		});
-
-		return block === firstPassage;
-	}
+	return classes[type] || 'default';
 }
 ---
 
@@ -67,8 +51,7 @@ function getLedeClass(block) {
 	{
 		body.map((block) => (
 			<Block
-				data-block={getBlockClass(block.type)}
-				data-lede={getLedeClass(block) || undefined}
+				data-block={setBlockTypeAttr(block.type)}
 				{block}
 			/>
 		))
@@ -76,7 +59,7 @@ function getLedeClass(block) {
 </div>
 
 <style>
-	.block-list > :global(* + *) {
+	.block-list > :global([data-block] + [data-block]) {
 		padding-block-start: var(--space-wide);
 	}
 

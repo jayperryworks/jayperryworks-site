@@ -1,0 +1,62 @@
+---
+/**
+ * Section block component
+ * @description Display a section with nested blocks
+ *
+ * @param {string} slug - the ID attr
+ * @param {string} shortTitle - a title used in e.g. jump navs
+ * @param {boolean} sectionMarker - display a marker at the beginning
+ * @param {Block[]} blocks - nested content blocks
+ * @param {[key: string]: any} - append attributes to the container
+ */
+
+// --- assets ---
+import '@styles/utilities/spacing.css';
+
+// --- types ---
+import type { Block } from "@shared/lib/types";
+
+// --- components ---
+import { BlockList } from "@local/components/BlockList.astro";
+
+// --- props ---
+const {
+	class: className,
+	slug,
+	sectionMarker = false,
+	blocks = [],
+	...attr
+} = Astro.props;
+---
+
+<section
+	class={['section', className].filter(Boolean).join(' ')}
+	data-marker={sectionMarker || undefined}
+	data-space="outside inline"
+	id={slug}
+	{...attr}
+>
+	<BlockList {blocks} />
+</section>
+
+<style>
+	[data-marker] {
+		margin-block-start: var(--space-xwide);
+		padding-block-start: var(--space-xwide);
+		position: relative;
+	}
+
+	[data-marker]::before {
+		--width: 5ch;
+
+		content: '';
+		display: block;
+		position: absolute;
+		top: 0;
+		left: 50%;
+		width: var(--width);
+		height: 4px;
+		background-color: var(--color-secondary);
+		margin-inline-start: calc((var(--width) / 2) * -1);
+	}
+</style>
