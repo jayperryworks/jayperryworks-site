@@ -26,7 +26,7 @@ const {
 	size = 'medium',
 } = Astro.props;
 
-const classList = ['gallery', className].join(' ').trim();
+const classList = ['gallery', className].filter(Boolean).join(' ');
 ---
 
 <ul

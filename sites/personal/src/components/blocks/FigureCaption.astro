@@ -26,7 +26,7 @@ const {
 ---
 
 <figcaption
-	class={['caption', className].join(' ').trim()}
+	class={['caption', className].filter(Boolean).join(' ')}
 	data-type="role-accent scale-zeta"
 	data-width={`${width} centered`}
 	{...attrs}

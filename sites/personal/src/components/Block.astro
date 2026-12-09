@@ -34,7 +34,7 @@ import ColorTransition from '@shared/components/meta/ColorThemeTransition.astro'
 import type { Block } from '@shared/lib/types';
 
 // --- props ---
-const { block, class: className } = Astro.props;
+const { block, class: className, ...attr } = Astro.props;
 
 /**
  * Match the 'prominence' value to the corresponding width token
@@ -88,6 +88,7 @@ const classList = ['block', displayModeClass, className].join(' ');
 	class={classList}
 	data-space="outside inline"
 	{...block.theme}
+	{...attr}
 >
 	<Component
 		{...block}

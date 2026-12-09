@@ -27,7 +27,7 @@ const {
 	name,
 	style,
 	el = 'div',
-	...props
+	...attr
 } = Astro.props;
 
 const El = el;
@@ -60,7 +60,7 @@ const classList = ['color-transition', className || ''].join(' ');
 	data-dark-mode={hasDarkMode(theme)}
 	data-theme={hasTheme && setThemeStyle({ inherit: true, ...theme })}
 	{style}
-	{...props}
+	{...attr}
 >
 	<slot />
 </El>

@@ -8,6 +8,7 @@
  * @param {boolean} [centered=true] - center the passage in the available space
  * @param {string} [class] - classes to append to the container
  * @param {boolean} [footnotes] - uses footnotes
+ * @param {boolean} [lede = false] - style this passage as the lede text
  * @param {'body' | 'display' | 'accent'} [typeFace] - type role for the text
  * @param {TypeScale} [typeSize] - size of the text
  * @param {'none' | 'pretty' | 'balance'} [wrap] - how to handle line wraps
@@ -31,24 +32,28 @@ const {
 	centered = true,
 	class: className = '',
 	footnotes = true,
+	lede = false,
 	typeFace = 'body',
 	typeSize = 'epsilon',
 	wrap = 'pretty',
+	...attr
 } = Astro.props;
 
-const classList = ['passage', className].join(' ').trim();
+const classList = ['passage', className].filter(Boolean).join(' ');
 ---
 
 <div
 	class={classList}
-	data-width={`default${centered ? ' centered' : ''}`}
+	data-lede={lede || undefined}
 	data-type={[
-		`scale-${typeSize}`,
-		typeFace !== 'body' ? `role-${typeFace}` : undefined,
-		`wrap-${wrap}`,
-	]
-		.join(' ')
-		.trim()}
+			`scale-${typeSize}`,
+			typeFace !== 'body' && `role-${typeFace}`,
+			`wrap-${wrap}`,
+		]
+		.filter(Boolean)
+		.join(' ')}
+	data-width={centered ? 'default centered' : 'default'}
+	{...attr}
 >
 	<slot>
 		<RenderedText
@@ -63,7 +68,13 @@ const classList = ['passage', className].join(' ').trim();
 	.passage {
 		clear: both;
 		position: relative;
-		/* May need `overflow: hidden` here for sidenotes appearing at the bottom of a passage - but having it cuts off hanging punctuation. Will see if it becomes an issue. */
+	}
+
+	/* lede styling - make first p slightly larger */
+	[data-lede] > :global(p:first-child) {
+		font-size: var(--type-scale-delta);
+		hyphens: none;
+		text-wrap: pretty;
 	}
 
 	/* spacing */

@@ -80,7 +80,7 @@ function setImageStyle({ width, height }) {
 }
 ---
 
-<article class={['book-card', className].join(' ').trim()}>
+<article class={['book-card', className].filter(Boolean).join(' ')}>
 	<div class="wrapper">
 		<!-- cover -->
 		<RevealOnScroll

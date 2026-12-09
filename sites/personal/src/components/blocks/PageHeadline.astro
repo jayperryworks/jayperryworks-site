@@ -15,7 +15,7 @@ import Heading from '@local/components/blocks/Heading.astro';
 const { title, subtitle, class: className } = Astro.props;
 ---
 
-<header class={['page-headline', className].join(' ').trim()}>
+<header class={['page-headline', className].filter(Boolean).join(' ')}>
 	<Heading
 		align="center"
 		level="h1"

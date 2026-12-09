@@ -28,8 +28,13 @@ const { body, class: className = '', showLedeStyle = false } = Astro.props;
 // -> if there are sidenotes on this page, they will be numbered with 1, 2, etc.
 resetSidenoteCount();
 
-// assign a class to certain block types to determine spacing between sibling blocks
-function getBlockClass(type: string, displayMode: string = 'flow'): string {
+/**
+ * Assign a class to certain block types to determine spacing between sibling blocks
+ * @function
+ * @param {string} type - the type of block
+ * @returns {string}
+ */
+function getBlockClass(type) {
 	const classes = {
 		passage: 'text',
 		blockQuote: 'text',
@@ -37,86 +42,36 @@ function getBlockClass(type: string, displayMode: string = 'flow'): string {
 		aside: 'text',
 	};
 
-	if (classes[type]) {
-		return `block ${classes[type]} ${displayMode}`;
-	}
-
-	return displayMode;
+	if (classes[type]) return `block ${classes[type]}`;
+	return 'block';
 }
 
 /**
  * Add a class to the first passage if the page has a 'lede' paragraph
  * @function
  * @param {BlockType} block
- * @returns {string}
+ * @returns {boolean}
  */
 function getLedeClass(block) {
 	if (showLedeStyle) {
-		const firstPassage = sectionList[0].blocks.find((block) => {
+		const firstPassage = body.find((block) => {
 			return block.type === 'passage';
 		});
-		return block === firstPassage ? 'lede' : '';
+
+		return block === firstPassage;
 	}
 }
-
-// --- build an array of blocks, sorted into sections ---
-const sectionList = body.reduce((result, block) => {
-	const { type, shortTitle, marker, uid } = block;
-
-	// if the block is a section, then add a new section to the array
-	if (type === 'section_start') {
-		result.push({
-			marker,
-			shortTitle,
-			uid,
-			blocks: [],
-		});
-		return result;
-	}
-
-	// if the first blocks are outside a section, then make a generic/empty 'section'
-	if (result.length === 0 && type !== 'section_start') {
-		result.push({ blocks: [] });
-	}
-
-	// add the block object to the last 'section' array item
-	// if it matches one of the available types
-	const section = result[result.length - 1];
-	section.blocks.push(block);
-	return result;
-}, []);
 ---
 
-<div class={['block-list', className].join(' ')}>
+<div class={['block-list', className].filter(Boolean).join(' ')}>
 	{
-		sectionList.map(({ uid, marker, blocks }) =>
-			uid ? (
-				<section
-					class={['block-list', marker ? 'section-marker' : ''].join(' ')}
-					id={uid}
-				>
-					{blocks.map((block) => (
-						<Block
-							class={[
-								getBlockClass(block.type, block.displayMode),
-								getLedeClass(block),
-							].join(' ')}
-							{block}
-						/>
-					))}
-				</section>
-			) : (
-				blocks.map((block) => (
-					<Block
-						class={[
-							getBlockClass(block.type, block.displayMode),
-							getLedeClass(block),
-						].join(' ')}
-						{block}
-					/>
-				))
-			),
-		)
+		body.map((block) => (
+			<Block
+				data-block={getBlockClass(block.type)}
+				data-lede={getLedeClass(block) || undefined}
+				{block}
+			/>
+		))
 	}
 </div>
 
@@ -125,51 +80,17 @@ const sectionList = body.reduce((result, block) => {
 		padding-block-start: var(--space-wide);
 	}
 
-	/* --- spacing between blocks with different display modes --- */
-	.block-list > :global(.flow + .slide) {
-		margin-block-start: var(--space-xwide);
-		padding-block-start: 0;
-	}
-
 	/* --- spacing between different types of blocks --- */
-	.block-list :global(.heading + .heading) {
+	.block-list :global([data-block~='heading'] + [data-block~='heading']) {
 		padding-block-start: var(--space-xnarrow);
 	}
 
-	.block-list :global(.heading + .text) {
+	.block-list :global([data-block~='heading'] + [data-block~='text']) {
 		padding-block-start: var(--space-narrow);
 	}
 
-	/* when two sections of type follow one another, add "invisible" spacing between so they feel like one continuous flow of text */
-	.block-list :global(.text + .text) {
+	/* when two blocks of text follow one another, add "invisible" spacing between so they feel like one continuous flow of text */
+	.block-list :global([data-block~='text'] + [data-block~='text']) {
 		padding-block-start: var(--space-medium);
-	}
-
-	/* --- section styling --- */
-	.section-marker {
-		margin-block-start: var(--space-xwide);
-		padding-block-start: var(--space-xwide);
-		position: relative;
-	}
-
-	.section-marker::before {
-		--width: 5ch;
-
-		content: '';
-		display: block;
-		position: absolute;
-		top: 0;
-		left: 50%;
-		width: var(--width);
-		height: 4px;
-		background-color: var(--color-secondary);
-		margin-inline-start: calc((var(--width) / 2) * -1);
-	}
-
-	/* --- 'lede' (intro copy) styling --- */
-	:global(.lede p:first-child) {
-		font-size: var(--type-scale-delta);
-		hyphens: none;
-		text-wrap: pretty;
 	}
 </style>

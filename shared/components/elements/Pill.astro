@@ -17,7 +17,7 @@ import '@shared/styles/tokens/type.css';
 // --- props ---
 const { label, data, toggled = false, class: className } = Astro.props;
 
-const classList = ['pill', className].join(' ').trim();
+const classList = ['pill', className].filter(Boolean).join(' ');
 
 const dataAttrs = Object.keys(data).reduce((result, key) => {
 	result[`data-${key}`] = data[key];

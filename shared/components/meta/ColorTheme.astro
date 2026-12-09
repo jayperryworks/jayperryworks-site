@@ -33,7 +33,7 @@ const {
 
 const theme = { preset, customBase, customThemes, disableThemeSwitching };
 const El = el;
-const classList = ['theme', className || ''].join(' ').trim();
+const classList = ['theme', className || ''].filter(Boolean).join(' ');
 ---
 
 <El
