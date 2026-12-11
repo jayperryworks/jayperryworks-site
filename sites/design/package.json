@@ -21,7 +21,8 @@
 	},
 	"devDependencies": {
 		"@types/react": "^19.2.14",
-		"@types/react-dom": "^19.2.3"
+		"@types/react-dom": "^19.2.3",
+		"prettier-plugin-astro": "^1.1.2"
 	},
 	"optionalDependencies": {
 		"@rollup/rollup-android-arm-eabi": "4.52.2",

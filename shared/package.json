@@ -28,5 +28,8 @@
 		"unist-util-visit": "^5.1.0",
 		"vite": "^7.3.5",
 		"vite-svg-loader": "^5.1.0"
+	},
+	"devDependencies": {
+		"prettier-plugin-astro": "^1.1.2"
 	}
 }
