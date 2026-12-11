@@ -35,36 +35,31 @@ const {
 } = Astro.props;
 ---
 
-{
-	notes?.length > 0 && (
-		<aside
-			class={['footnotes', className].filter(Boolean).join(' ')}
-			data-width={width}
-			{...attrs}
-		>
-			<Heading
-				class="title"
-				level={2}
-				size="delta"
-			>
-				Notes
-			</Heading>
-			<ol class="list">
-				{notes.filter(Boolean).map(({ id, text: markdown }) => (
-					<Tooltip
-						alignY="below"
-						anchor={sidenotes.getAnchorName(id)}
-						as="li"
-						class="item"
-						id={sidenotes.getNoteIDAttr(id)}
-					>
-						<RenderedText {markdown} />
-					</Tooltip>
-				))}
-			</ol>
-		</aside>
-	)
-}
+{notes?.length > 0 && (
+	<aside
+		class={['footnotes', className].filter(Boolean).join(' ')}
+		data-width={width}
+		{...attrs}
+	>
+		<Heading class="title" level={2} size="delta">
+			Notes
+		</Heading>
+		<ol class="list">
+			{notes.filter(Boolean).map(({ id, text: markdown }) => (
+				<Tooltip
+					alignY="below"
+					anchor={sidenotes.getAnchorName(id)}
+					as="li"
+					class="item"
+					id={sidenotes.getNoteIDAttr(id)}
+					maxWidth="var(--content-width-narrow)"
+				>
+					<RenderedText {markdown} />
+				</Tooltip>
+			))}
+		</ol>
+	</aside>
+)}
 
 <style>
 	/* --- Fallback list styles --- */
@@ -83,9 +78,9 @@ const {
 	}
 
 	.item {
-		font-size: var(--type-scale-zeta);
 		color: var(--color-secondary);
 		font-family: var(--type-font-accent);
+		font-size: var(--type-scale-zeta);
 	}
 
 	.item + .item {
@@ -131,6 +126,7 @@ const {
 		font-family: var(--type-font-accent);
 		font-size: var(--type-scale-eta);
 		height: var(--size);
+		margin-inline: 0.1em;
 		position: relative;
 		text-align: center;
 		text-decoration: none;

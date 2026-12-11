@@ -49,12 +49,14 @@ const alignValues = {
 	data-pointer={pointer || undefined}
 	popover="auto"
 	style={[
-		`--align-x: ${alignX === 'center' ? 'span-all' : `inline-${alignX}`};`,
-		`--align-y: ${alignY === 'above' ? 'block-start' : 'block-end'};`,
+		`--align-x: ${alignX === 'center' ? 'span-all' : `inline-${alignX}`}`,
+		`--align-y: ${alignY === 'above' ? 'block-start' : 'block-end'}`,
+		`--max-width: ${maxWidth}`,
+		`--min-width: ${minWidth}`,
 		anchor ? `position-anchor: ${anchor};` : undefined,
 	]
 		.filter(Boolean)
-		.join('')}
+		.join(';')}
 	{id}
 	{...attrs}
 >

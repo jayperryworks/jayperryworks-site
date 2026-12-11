@@ -24,6 +24,7 @@ const {
 	constrainContent = false,
 	gutter = 'xnarrow',
 	size = 'medium',
+	...attr
 } = Astro.props;
 
 const classList = ['gallery', className].filter(Boolean).join(' ');
@@ -40,6 +41,7 @@ const classList = ['gallery', className].filter(Boolean).join(' ');
 	data-column-width={size}
 	data-constrain={constrainContent || undefined}
 	style={`--gutter: var(--space-${gutter});`}
+	{...attr}
 >
 	<slot>Add list items here</slot>
 </ul>

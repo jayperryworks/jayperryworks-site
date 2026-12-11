@@ -9,6 +9,9 @@
 // --- assets ---
 import '@shared/styles/tokens/contentWidth.css';
 
+// --- utilities ---
+import { getWidth } from '@shared/lib/kirby/helpers';
+
 // --- components ---
 import Aside from '@local/components/blocks/Aside.astro';
 // import Bibliography from '@shared/components/blocks/Bibliography.astro';
@@ -23,6 +26,7 @@ import ImageGallery from '@local/components/blocks/ImageGallery.astro';
 import PageHeadline from '@local/components/blocks/PageHeadline.astro';
 import Passage from '@local/components/blocks/Passage.astro';
 import Pullquote from '@local/components/blocks/Pullquote.astro';
+import Section from '@local/components/blocks/Section.astro';
 // import StickyNoteGallery from '@shared/components/blocks/StickyNoteGallery.astro';
 // import Table from '@shared/components/blocks/Table.astro';
 // import TextCard from '@shared/components/blocks/TextCard.astro';
@@ -35,27 +39,6 @@ import type { Block } from '@shared/lib/types';
 
 // --- props ---
 const { block, class: className, ...attr } = Astro.props;
-
-/**
- * Match the 'prominence' value to the corresponding width token
- * @function
- * @param {Block} block
- * @returns {string}
- */
-function getWidth(block) {
-	const widths = {
-		small: 'narrow',
-		medium: 'default',
-		large: 'xwide',
-		xlarge: 'xxwide',
-	};
-
-	if (block.displayMode === 'slide') return widths['xlarge'];
-	return widths[block.prominence] || undefined;
-}
-
-const displayModeClass =
-	block.displayMode === 'slide' ? 'slide border-seam-top' : '';
 
 const blocks = {
 	aside: Aside,
@@ -71,6 +54,7 @@ const blocks = {
 	passage: Passage,
 	pullquote: Pullquote,
 	// quote: BlockQuote,
+	section: Section,
 	// stickyNoteGrid: StickyNoteGallery,
 	// table: Table,
 	// textCard: TextCard,
@@ -81,17 +65,12 @@ const blocks = {
 if (!blocks[block.type]) return;
 
 const Component = blocks[block.type];
-const classList = ['block', displayModeClass, className].join(' ');
+const { prominence, type, ...props } = block;
 ---
 
-<ColorTransition
-	class={classList}
-	data-space="outside inline"
-	{...block.theme}
+<Component
+	class={className}
+	width={getWidth(prominence)}
+	{...props}
 	{...attr}
->
-	<Component
-		{...block}
-		width={getWidth(block)}
-	/>
-</ColorTransition>
+/>

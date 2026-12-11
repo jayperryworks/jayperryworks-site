@@ -28,3 +28,5 @@ export interface ColorTheme {
 	customThemes?: Theme[];
 	disableThemeSwitching?: boolean;
 }
+
+export type Prominence = 'small' | 'medium' | 'large';

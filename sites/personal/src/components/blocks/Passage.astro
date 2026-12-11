@@ -12,6 +12,7 @@
  * @param {'body' | 'display' | 'accent'} [typeFace] - type role for the text
  * @param {TypeScale} [typeSize] - size of the text
  * @param {'none' | 'pretty' | 'balance'} [wrap] - how to handle line wraps
+ * @param {[key: string]: any} [attr] - append attributes
  */
 
 // --- assets ---
@@ -19,11 +20,11 @@ import '@shared/styles/tokens/type.css';
 import '@shared/styles/utilities/contentWidth.css';
 import '@shared/styles/utilities/type.css';
 
-// --- components ---
-import RenderedText from '@local/components/elements/RenderedText.astro';
-
 // --- types ---
 import type { TypeScale } from '@shared/lib/types';
+
+// --- components ---
+import RenderedText from '@local/components/elements/RenderedText.astro';
 
 // --- props and state ---
 const {
@@ -36,31 +37,29 @@ const {
 	typeFace = 'body',
 	typeSize = 'epsilon',
 	wrap = 'pretty',
+
+	// unused props we don't want to render
+	width: _width,
+
 	...attr
 } = Astro.props;
-
-const classList = ['passage', className].filter(Boolean).join(' ');
 ---
 
 <div
-	class={classList}
+	class={['passage', className].filter(Boolean).join(' ')}
 	data-lede={lede || undefined}
 	data-type={[
-			`scale-${typeSize}`,
-			typeFace !== 'body' && `role-${typeFace}`,
-			`wrap-${wrap}`,
-		]
+		`scale-${typeSize}`,
+		typeFace !== 'body' && `role-${typeFace}`,
+		`wrap-${wrap}`,
+	]
 		.filter(Boolean)
 		.join(' ')}
 	data-width={centered ? 'default centered' : 'default'}
 	{...attr}
 >
 	<slot>
-		<RenderedText
-			{markdown}
-			{allowHTML}
-			{footnotes}
-		/>
+		<RenderedText {markdown} {allowHTML} {footnotes} />
 	</slot>
 </div>
 

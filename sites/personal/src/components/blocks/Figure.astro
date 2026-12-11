@@ -11,8 +11,9 @@
  * @param {ImageFit} [fit] - object-fit styles for the image
  * @param {Frame} [frame='none'] - a frame or device for the image
  * @param {number} [maxHeight] - constrain the image to a certain height, in vh units
- * @param {ContentWidth} [width='wide'] - how wide to make the heading
  * @param {boolean} [useImageAspectRato=false] - for a device, use the image's own aspect ratio instead of of the default (e.g. 4/3 for a tablet)
+ * @param {ContentWidth} [width='wide'] - how wide to make the heading
+ * @param {[key: string]: any} [attr] - append attributes
  */
 
 // --- styles ---
@@ -23,9 +24,9 @@ import '@shared/styles/utilities/contentWidth.css';
 import type { ImageSource } from '@shared/lib/kirby/types';
 import type { ContentWidth, Frame, ImageFit } from '@shared/lib/types';
 
-// --- child components ---
+// --- components ---
 import ImageFrame from '@local/components/elements/ImageFrame.astro';
-import Caption from '@local/components/blocks/FigureCaption.astro';
+import Caption from '@local/components/elements/FigureCaption.astro';
 import RevealOnScroll from '@shared/components/meta/RevealOnScroll.astro';
 
 // --- props ---
@@ -38,36 +39,32 @@ const {
 	fit,
 	useImageAspectRatio,
 	width = 'wide',
+	...attr
 } = Astro.props;
 ---
 
-<figure class={['figure', className || ''].join(' ')}>
-	<RevealOnScroll
-		class={['wrapper', `content-width ${width} centered`].join(' ')}
-	>
+<figure
+	class={['figure', className || ''].join(' ')}
+	data-width={`${width} centered`}
+	{...attr}
+>
+	<RevealOnScroll class={['wrapper'].join(' ')}>
 		<slot>
-			{
-				image && (
-					<ImageFrame
-						frame={image?.frame || 'none'}
-						source={image}
-						{border}
-						{fit}
-						{useImageAspectRatio}
-					/>
-				)
-			}
+			{image && (
+				<ImageFrame
+					as="div"
+					frame={image?.frame || 'none'}
+					source={image}
+					{border}
+					{fit}
+					{useImageAspectRatio}
+				/>
+			)}
 		</slot>
 
-		{
-			(caption || attribution) && (
-				<Caption
-					class="caption"
-					text={caption}
-					{attribution}
-				/>
-			)
-		}
+		{(caption || attribution) && (
+			<Caption class="caption" text={caption} {attribution} />
+		)}
 	</RevealOnScroll>
 </figure>
 

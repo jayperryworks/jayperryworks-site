@@ -3,6 +3,8 @@
 	"include": [".astro/types.d.ts", "./src/**/*", "../../shared/utilities/**/*"],
 	"exclude": ["dist"],
 	"compilerOptions": {
+		"allowJs": true,
+		"strict": false,
 		"jsx": "react-jsx",
 		"paths": {
 			// local
@@ -15,7 +17,7 @@
 			"@shared/lib/*": ["../../shared/utilities/*"],
 			"@shared/scripts/*": ["../../shared/scripts/*"],
 			"@shared/components/*": ["../../shared/components/*"],
-			"@shared/styles/*": ["../../shared/styles/*"]
-		}
-	}
+			"@shared/styles/*": ["../../shared/styles/*"],
+		},
+	},
 }

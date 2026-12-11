@@ -53,7 +53,7 @@ const {
 	frameThickness = types[type].border,
 	matteThickness = types[type].matte,
 	matteColor,
-	el = 'figure',
+	as: El = 'figure',
 } = Astro.props;
 
 const { width, height } = source.dimensions;
@@ -64,8 +64,6 @@ const aspectRatio = [
 	width + matteAndFrameInPx,
 	height + matteAndFrameInPx,
 ].join(' / ');
-
-const El = el;
 
 const classList = ['picture', type, className].filter((i) => i).join(' ');
 

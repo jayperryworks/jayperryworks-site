@@ -14,3 +14,20 @@ export function getImageUrl(id, width) {
 
 	return `${host}/thumbs/${id}?width=${width}`;
 }
+
+/**
+ * Match the 'prominence' value to the corresponding width token
+ * @function
+ * @param {Block} block
+ * @returns {string}
+ */
+export function getWidth(prominence) {
+	const widths = {
+		small: 'narrow',
+		medium: 'default',
+		large: 'xwide',
+		xlarge: 'xxwide',
+	};
+
+	return widths[prominence] || undefined;
+}

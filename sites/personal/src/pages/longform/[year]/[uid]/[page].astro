@@ -17,6 +17,7 @@ import fetchContent from '@shared/lib/fetchContent';
 import Layout from '@local/layouts/Layout.astro';
 import BlockList from '@local/components/BlockList.astro';
 import Callout from '@local/components/elements/Callout.astro';
+import Footnotes from '@local/components/elements/Footnotes.astro';
 import Heading from '@local/components/blocks/Heading.astro';
 import MainFooter from '@local/components/navigation/MainFooter.astro';
 import MainNav from '@local/components/navigation/MainNav.astro';
@@ -27,9 +28,7 @@ import SequenceNavItem from '@shared/components/navigation/SequenceNavItem.astro
 import ProgressBar from '@shared/components/elements/ProgressBar.astro';
 
 // --- types ---
-import type {
-	Align,
-} from '@shared/lib/types';
+import type { Align } from '@shared/lib/types';
 
 // --- data ---
 
@@ -41,119 +40,116 @@ export async function getStaticPaths({ paginate }) {
 	try {
 		// Loop over each project and create a massaged list of chapters to be paginated
 		return projectsResponse.reduce((result, project) => {
-		const {
-			title,
-			subtitle,
-			development,
-			chapter_label: chapterLabel,
-			dateCompleted,
-			uuid,
-		} = project;
+			const {
+				title,
+				subtitle,
+				development,
+				chapter_label: chapterLabel,
+				dateCompleted,
+				uuid,
+			} = project;
 
+			// Project params
+			const year = format(dateCompleted, 'yyyy');
+			// todo - pull a short slug from Kirby so I don't have to pull apart the path
+			const uid = uuid.split('/').slice(-1).pop();
 
-		// Project params
-		const year = format(dateCompleted, 'yyyy');
-		// todo - pull a short slug from Kirby so I don't have to pull apart the path
-		const uid = uuid.split('/').slice(-1).pop();
+			// Chapters
+			// -> chapter content
+			let chapters = [];
+			// -> list of chapter titles/links for pagination
+			let chaptersList = [];
 
-		// Chapters
-		// -> chapter content
-		let chapters = [];
-		// -> list of chapter titles/links for pagination
-		let chaptersList = [];
+			if (project.chapters && project.chapters.length > 0) {
+				chapters = project.chapters.map((chapter, index) => ({
+					number: index + 1,
+					type: 'chapter',
+					...chapter,
+				}));
 
-		if (project.chapters && project.chapters.length > 0) {
-			chapters = project.chapters.map((chapter, index) => ({
-				number: index + 1,
-				type: 'chapter',
-				...chapter,
-			}));
-
-			chaptersList = project.chapters.map((chapter) => ({
-				title: chapter.title,
-				type: 'chapter',
-			}));
-		};
-
-		// Appendices
-		// -> appendices content
-		let appendices = [];
-		// -> appendices titles/links for pagination
-		let appendicesList = [];
-
-		if (project.appendices && project.appendices.length > 0) {
-			appendices = project.appendices.map((appendix, index) => ({
-				number: index + 1,
-				type: 'appendix',
-				...appendix,
-			}));
-
-			appendicesList = project.appendices.map((appendix) => ({
-				title: appendix.title,
-				type: 'appendix',
-			}));
-		};
-
-		let callouts = project.callouts && project.callouts.length > 0
-			? project.callouts.map((callout) => ({ title: callout.heading, ...callout }))
-			: [];
-
-		// one chapter per page under the given project params
-		const pages = paginate([...chapters, ...appendices], {
-			pageSize: 1,
-			params: { year, uid },
-			props: {
-				// add project data to a 'project' prop
-				// to distinguish it from chapter data
-				project: {
-					appendicesList,
-					callouts,
-					chapterLabel,
-					chaptersList,
-					development,
-					subtitle,
-					title,
-				}
+				chaptersList = project.chapters.map((chapter) => ({
+					title: chapter.title,
+					type: 'chapter',
+				}));
 			}
-		});
 
-		result.push(...pages);
-		return result;
-	}, []);
-	} catch(error) {
+			// Appendices
+			// -> appendices content
+			let appendices = [];
+			// -> appendices titles/links for pagination
+			let appendicesList = [];
+
+			if (project.appendices && project.appendices.length > 0) {
+				appendices = project.appendices.map((appendix, index) => ({
+					number: index + 1,
+					type: 'appendix',
+					...appendix,
+				}));
+
+				appendicesList = project.appendices.map((appendix) => ({
+					title: appendix.title,
+					type: 'appendix',
+				}));
+			}
+
+			let callouts =
+				project.callouts && project.callouts.length > 0
+					? project.callouts.map((callout) => ({
+							title: callout.heading,
+							...callout,
+						}))
+					: [];
+
+			// one chapter per page under the given project params
+			const pages = paginate([...chapters, ...appendices], {
+				pageSize: 1,
+				params: { year, uid },
+				props: {
+					// add project data to a 'project' prop
+					// to distinguish it from chapter data
+					project: {
+						appendicesList,
+						callouts,
+						chapterLabel,
+						chaptersList,
+						development,
+						subtitle,
+						title,
+					},
+				},
+			});
+
+			result.push(...pages);
+			return result;
+		}, []);
+	} catch (error) {
 		throw new Error('Error generating longform chapters', error);
 	}
 }
 
-const {
-	year,
-	uid,
-} = Astro.params;
+const { year, uid } = Astro.params;
 
 const { project } = Astro.props;
 
-const {
-	url,
-	data,
-	currentPage,
-	lastPage,
-} = Astro.props.page;
+const { url, data, currentPage, lastPage } = Astro.props.page;
 
 const {
 	body,
+	colorTheme: theme,
+	footnotes: notes = [],
 	number,
 	seo,
 	subtitle,
-	colorTheme: theme,
 	title,
 	type,
 } = data[0];
 
 // Build a page title with the project and chapter/appendix name
 // -> locating it down here instead of in the pagination function above because currentPage is accessible from here
-const pageTitle = type === 'chapter'
-? `${project.title}, ${project.chapterLabel} ${number}: ${title}`
-: `${project.title}, Appendix: ${title}`;
+const pageTitle =
+	type === 'chapter'
+		? `${project.title}, ${project.chapterLabel} ${number}: ${title}`
+		: `${project.title}, Appendix: ${title}`;
 
 // if no title was given for SEO content, make a default one using the page data above
 if (!seo.title) seo.title = pageTitle;
@@ -168,119 +164,106 @@ function sequenceNavItemAlign(index: number): Align {
 const pagesList = [...project.chaptersList, ...project.appendicesList];
 
 // list of chapter links for the SequenceNav at the top and bottom of the page
-const sequenceNavItems = pagesList.map(
-	({ title, type }, index: number) => ({
-		title,
-		type,
-		href: `/longform/${year}/${uid}/${index + 1}`,
-		complete: currentPage > index + 1,
-		current: currentPage === index + 1,
-		tooltipAlign: sequenceNavItemAlign(index),
-	})
-);
+const sequenceNavItems = pagesList.map(({ title, type }, index: number) => ({
+	title,
+	type,
+	href: `/longform/${year}/${uid}/${index + 1}`,
+	complete: currentPage > index + 1,
+	current: currentPage === index + 1,
+	tooltipAlign: sequenceNavItemAlign(index),
+}));
 
 // pagination nav
-const nextPage = pagesList[currentPage] ? {
-	title: pagesList[currentPage].title,
-	type: pagesList[currentPage].type,
-	number: currentPage + 1,
-	href: url.next,
-} : null;
+const nextPage = pagesList[currentPage]
+	? {
+			title: pagesList[currentPage].title,
+			type: pagesList[currentPage].type,
+			number: currentPage + 1,
+			href: url.next,
+		}
+	: null;
 
 // callouts
 const topCallouts = project.callouts.filter(({ placement, show }) => {
-	if (currentPage === 0) return (placement === 'top' && show === 'start');
-	if (currentPage === lastPage) return (placement === 'top' && show === 'end');
+	if (currentPage === 0) return placement === 'top' && show === 'start';
+	if (currentPage === lastPage) return placement === 'top' && show === 'end';
 	return placement === 'top';
 });
 
 const bottomCallouts = project.callouts.filter(({ placement, show }) => {
-	if (currentPage === 0) return (placement === 'bottom' || show === 'start');
-	if (currentPage === lastPage) return (placement === 'bottom' || show === 'end');
+	if (currentPage === 0) return placement === 'bottom' || show === 'start';
+	if (currentPage === lastPage) return placement === 'bottom' || show === 'end';
 	return placement === 'bottom';
 });
 ---
 
-<Layout
-	pageTitle={pageTitle}
-	{theme}
-	{seo}
->
+<Layout pageTitle={pageTitle} {theme} {seo}>
 	<MainNav segment={uid} />
 
 	<main id="main">
 		<article class="chapter">
 			<!-- titling -->
 			<header class="headline">
+				<!-- project title -->
+				<Heading level="h1" text={project.title} />
+				{project.subtitle && (
+					<Heading level="h2" text={project.subtitle} subheading />
+				)}
 
-					<!-- project title -->
-					<Heading
-						level="h1"
-						text={project.title}
-					/>
-					{project.subtitle && (
-						<Heading
-							level="h2"
-							text={project.subtitle}
-							subheading
-						/>
-					)}
+				<!-- sequence nav -->
+				{sequenceNavItems.length > 1 && (
+					<Fragment>
+						{/* progress bar (for small screens) */}
+						<ProgressBar
+							class="progress"
+							value={currentPage}
+							range={sequenceNavItems.length}
+						>
+							Progress: You are currently reading{' '}
+							{type === 'chapter'
+								? `${project.chapterLabel} ${number} of ${project.chaptersList.length}`
+								: `Appendix ${number} of ${project.appendicesList.length}`}
+							.
+						</ProgressBar>
 
-					<!-- sequence nav -->
-					{sequenceNavItems.length > 1 && (
-						<Fragment>
-							{/* progress bar (for small screens) */}
-							<ProgressBar
-								class="progress"
-								value={currentPage}
-								range={sequenceNavItems.length}
-							>
-								Progress: You are currently reading {
-									type === 'chapter'
-									? `${project.chapterLabel} ${number} of ${project.chaptersList.length}`
-									: `Appendix ${number} of ${project.appendicesList.length}`
-								}.
-							</ProgressBar>
-
-							{/* for larger screens */}
-							<div class={[
+						{/* for larger screens */}
+						<div
+							class={[
 								'sequence',
 								// if the sequence nav has a lot of items, make it wider
 								sequenceNavItems.length <= 6 ? 'wrapper' : 'wrapper wide',
-							].join(' ')}>
-								<SequenceNav>
-									{sequenceNavItems.map((item) => (
-										<SequenceNavItem {...item}>
-											{
-												item.type === 'chapter'
-												? item.title
-												: `Appendix: ${item.title}`
-											}
-										</SequenceNavItem>
-									))}
-								</SequenceNav>
-							</div>
-						</Fragment>
-					)}
+							].join(' ')}
+						>
+							<SequenceNav>
+								{sequenceNavItems.map((item) => (
+									<SequenceNavItem {...item}>
+										{item.type === 'chapter'
+											? item.title
+											: `Appendix: ${item.title}`}
+									</SequenceNavItem>
+								))}
+							</SequenceNav>
+						</div>
+					</Fragment>
+				)}
 
-					<!-- chapter title -->
-					<div class="headline-chapter">
-						<Heading level="h3" subheading>{
-							type === 'chapter' ? `${project.chapterLabel} ${number}` : 'Appendix'
-						}</Heading>
-						<Heading level="h2" class="header-chapter" text={title} />
-						{subtitle && <Heading level="h3" subheading text={subtitle} />}
-					</div>
+				<!-- chapter title -->
+				<div class="headline-chapter">
+					<Heading level="h3" subheading>
+						{type === 'chapter'
+							? `${project.chapterLabel} ${number}`
+							: 'Appendix'}
+					</Heading>
+					<Heading level="h2" class="header-chapter" text={title} />
+					{subtitle && <Heading level="h3" subheading text={subtitle} />}
+				</div>
 			</header>
 
 			<!-- Top callouts -->
 			{topCallouts?.length > 0 && (
 				<div class="support">
 					{topCallouts.map((callout) => (
-						<Callout
-							{...callout}
-							class="support-box"
-						/>
+						<Callout {...callout} class="support-box" />
 					))}
 				</div>
 			)}
@@ -288,45 +271,41 @@ const bottomCallouts = project.callouts.filter(({ placement, show }) => {
 			<!-- body -->
 			<BlockList blocks={body} />
 
-			{
-				project.status === 'Finished'
-				&& type === 'chapter'
-				&& number === project.chaptersList.length
-				&& (
+			{project.status === 'Finished' &&
+				type === 'chapter' &&
+				number === project.chaptersList.length && (
 					<aside class="end | type-role-display type-scale-gamma">
 						<p>The end</p>
 					</aside>
-				)
-			}
+				)}
+
+			<Footnotes {notes} />
 		</article>
 
 		<!-- footer navigation -->
 		{sequenceNavItems.length > 1 && (
 			<nav class="footer-nav">
 				<div class={sequenceNavItems.length > 6 ? 'wrapper wide' : 'wrapper'}>
-
 					<!-- progress bar (for small screens) -->
 					<ProgressBar
 						class="progress"
 						value={currentPage}
 						range={sequenceNavItems.length}
 					>
-						Progress: You are currently reading {
-							type === 'chapter'
+						Progress: You are currently reading{' '}
+						{type === 'chapter'
 							? `${project.chapterLabel} ${number} of ${project.chaptersList.length}`
-							: `Appendix ${number} of ${project.appendicesList.length}`
-						}.
+							: `Appendix ${number} of ${project.appendicesList.length}`}
+						.
 					</ProgressBar>
 
 					<!-- sequence nav -->
 					<SequenceNav class="sequence">
 						{sequenceNavItems.map((item) => (
 							<SequenceNavItem {...item} next={item.href === url.next}>
-								{
-									item.type === 'chapter'
+								{item.type === 'chapter'
 									? item.title
-									: `Appendix: ${item.title}`
-								}
+									: `Appendix: ${item.title}`}
 							</SequenceNavItem>
 						))}
 					</SequenceNav>
@@ -342,32 +321,25 @@ const bottomCallouts = project.callouts.filter(({ placement, show }) => {
 								titleSize="beta"
 							>
 								<Fragment slot="eyebrow">
-									Next: {
-										nextPage.type === 'chapter'
+									Next:{' '}
+									{nextPage.type === 'chapter'
 										? `${project.chapterLabel} ${currentPage + 1}`
-										: 'Appendix'
-									}
+										: 'Appendix'}
 								</Fragment>
-								<Fragment slot="title">
-									{nextPage.title}
-								</Fragment>
+								<Fragment slot="title">{nextPage.title}</Fragment>
 							</ReadNextLink>
 						)}
 					</div>
 				</div>
 			</nav>
 		)}
-
 	</main>
 
 	<!-- Bottom callouts -->
 	{bottomCallouts?.length > 0 && (
 		<div class="support bottom">
 			{bottomCallouts.map((callout) => (
-				<Callout
-					{...callout}
-					class="support-box"
-				/>
+				<Callout {...callout} class="support-box" />
 			))}
 		</div>
 	)}

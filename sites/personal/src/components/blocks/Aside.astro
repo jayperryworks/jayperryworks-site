@@ -6,7 +6,10 @@
  * @param {string} text - the text content
  * @param {string} [class] - append classes to the container
  * @param {KeyTextField} [label] - optional label, e.g. 'note'
+ * @param {Prominence} [prominence] - how wide the container should be
  * @param {'Default' | 'Small'} [typeSize='Default'] - size of the body text
+ * @param {ContentWidth} [width = 'default'] - width of the note
+ * @param {[key: string]: any} [attr] - append attributes
  */
 
 // --- styles ---
@@ -14,6 +17,12 @@ import '@shared/styles/tokens/borders.css';
 import '@shared/styles/tokens/spacing.css';
 import '@shared/styles/tokens/type.css';
 import '@shared/styles/utilities/contentWidth.css';
+
+// --- types ---
+import type { ContentWidth } from '@shared/lib/types';
+
+// --- utilities ---
+import { getWidth } from '@shared/lib/kirby/helpers';
 
 // --- components ---
 import Heading from '@local/components/blocks/Heading.astro';
@@ -25,6 +34,7 @@ const {
 	class: className,
 	label,
 	typeSize = 'small',
+	width = 'default',
 	...attrs
 } = Astro.props;
 
@@ -32,24 +42,18 @@ const typeScale = {
 	default: 'epsilon',
 	small: 'zeta',
 };
-
-const classList = ['aside', 'content-width centered', className].join(' ');
 ---
 
 <aside
-	class={classList}
+	class={['aside', className].filter(Boolean).join(' ')}
+	data-width={`${width} centered`}
 	{...attrs}
 >
-	{
-		label && (
-			<Heading
-				class="type-scale-epsilon"
-				level={2}
-			>
-				{label}
-			</Heading>
-		)
-	}
+	{label && (
+		<Heading class="type-scale-epsilon" level={2}>
+			{label}
+		</Heading>
+	)}
 	<slot>
 		<Passage
 			{text}

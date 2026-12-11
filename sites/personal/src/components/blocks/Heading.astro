@@ -23,48 +23,52 @@ import type { ContentWidth } from '@shared/lib/types';
 
 // --- props ---
 const {
-	align = 'left',
+	align,
 	class: className = '',
-	id,
 	level = 'h2',
 	size,
 	text,
 	width = 'default',
+	...attr
 } = Astro.props;
 
 let subheading =
 	!Astro.props.subheading || Astro.props.subheading === 'false' ? false : true;
 
-const levels = {
-	h1: 'alpha',
-	h2: 'beta',
-	h3: 'gamma',
-	h4: 'delta',
-	h5: 'epsilon',
-	h6: 'zeta',
-};
-
 const El = !subheading ? level : 'p';
 
-const classList = [
-	subheading
-		? `type-role-accent type-scale-${level ? levels[level] : size.toLowerCase()}`
-		: '',
-	size ? `type-scale-${size.toLowerCase()}` : '',
-	`content-width ${width} centered`,
-	className,
-]
-	.join(' ')
-	.trim();
+function getScale() {
+	const levels = {
+		h1: 'alpha',
+		h2: 'beta',
+		h3: 'gamma',
+		h4: 'delta',
+		h5: 'epsilon',
+		h6: 'zeta',
+	};
+
+	if (subheading) {
+		if (level) return `scale-${levels[level]}`;
+		if (size) return `scale-${size.toLowerCase()}`;
+		return `scale-gamma`;
+	}
+
+	if (size) return `scale-${size.toLowerCase()}`;
+	return undefined;
+}
 ---
 
 <El
-	class={classList}
+	class={className}
 	data-role={subheading ? 'subheading' : 'heading'}
-	data-align={align}
-	id={id}
+	data-align={align || undefined}
+	data-width={`${width} centered`}
+	data-type={getScale()}
+	{...attr}
 >
-	<slot><Fragment set:html={text} /></slot>
+	<slot>
+		<Fragment set:html={text} />
+	</slot>
 </El>
 
 <style>
@@ -83,6 +87,7 @@ const classList = [
 
 	[data-role~='subheading'] {
 		color: var(--color-secondary);
+		font-family: var(--type-role-accent);
 		max-width: none; /* override the default max width for paragraphs */
 	}
 

@@ -6,36 +6,42 @@
  * @param {string} title - the main heading
  * @param {string} [subtitle] - optional subheading
  * @param {string} [class] - append classes to the container
+ * @param {ContentWidth} [width = 'default'] - width of the headings
+ * @param {[key: string]: any} [attr] - append attributes
  */
+
+// --- assets ---
+import '@shared/styles/utilities/spacing.css';
+
+// --- types ---
+import type { ContentWidth } from '@shared/lib/types';
 
 // --- components ---
 import Heading from '@local/components/blocks/Heading.astro';
 
 // --- props ---
-const { title, subtitle, class: className } = Astro.props;
+const {
+	title,
+	subtitle,
+	class: className,
+	width = 'xxwide',
+	...attr
+} = Astro.props;
 ---
 
-<header class={['page-headline', className].filter(Boolean).join(' ')}>
-	<Heading
-		align="center"
-		level="h1"
-		width="xxwide"
-	>
+<header
+	class={['page-headline', className].filter(Boolean).join(' ')}
+	{...attr}
+>
+	<Heading align="center" level="h1" {width}>
 		{title}
 	</Heading>
 
-	{
-		subtitle && (
-			<Heading
-				align="center"
-				size="gamma"
-				width="xxwide"
-				subheading
-			>
-				{subtitle}
-			</Heading>
-		)
-	}
+	{subtitle && (
+		<Heading align="center" size="gamma" {width} subheading>
+			{subtitle}
+		</Heading>
+	)}
 </header>
 
 <style>

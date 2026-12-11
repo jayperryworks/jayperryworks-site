@@ -60,18 +60,11 @@ const { body, footnotes: notes = [], seo, theme, title } = Astro.props;
 const { uid } = Astro.params;
 ---
 
-<Layout
-	pageTitle={title}
-	{seo}
-	{theme}
->
+<Layout pageTitle={title} {seo} {theme}>
 	<MainNav segment={uid} />
 	<main id="main">
 		<article>
-			<BlockList
-				{body}
-				showLedeStyle
-			/>
+			<BlockList blocks={body} showLedeStyle />
 			<Footnotes {notes} />
 		</article>
 		<MainFooter />

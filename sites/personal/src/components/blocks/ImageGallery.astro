@@ -18,13 +18,9 @@
  * @param {Frame} [frame='None'] - a frame or device for all images
  * @param {SpaceScale} [gutter='xnarrow'] - how much space between items
  * @param {boolean} [useImageAspectRatio] - use the images' own aspect ratios for their frames
+ * @param {ContentWidth} [width] - the width of the gallery
+ * @param {[key: string]: any} [attr] - append attributes
  */
-
-// --- components ---
-import Figure from '@local/components/blocks/Figure.astro';
-import Gallery from '@shared/components/layout/Gallery.astro';
-import ImageFrame from '@local/components/elements/ImageFrame.astro';
-import RevealOnScroll from '@shared/components/meta/RevealOnScroll.astro';
 
 // --- types ---
 import type { ImageSource } from '@shared/lib/kirby/types';
@@ -35,6 +31,15 @@ import type {
 	ImageFit,
 	SpaceScale,
 } from '@shared/lib/types';
+
+// --- utilities ---
+import { getWidth } from '@shared/lib/kirby/helpers';
+
+// --- components ---
+import Figure from '@local/components/blocks/Figure.astro';
+import Gallery from '@shared/components/layout/Gallery.astro';
+import ImageFrame from '@local/components/elements/ImageFrame.astro';
+import RevealOnScroll from '@shared/components/meta/RevealOnScroll.astro';
 
 // --- props ---
 const {
@@ -48,6 +53,8 @@ const {
 	frame = 'none',
 	gutter = 'xnarrow',
 	useImageAspectRatio = false,
+	width = 'wide',
+	...attr
 } = Astro.props;
 ---
 
@@ -55,27 +62,23 @@ const {
 	class={['image-gallery', className].join(' ')}
 	{attribution}
 	{caption}
+	{...attr}
 >
-	<Gallery
-		size={columnSize}
-		{gutter}
-	>
-		{
-			images.map((image) => {
-				const { frame, border } = image;
-				return (
-					<RevealOnScroll tag="li">
-						<ImageFrame
-							source={image}
-							fit={fitImages}
-							{border}
-							{frame}
-							{useImageAspectRatio}
-						/>
-					</RevealOnScroll>
-				);
-			})
-		}
+	<Gallery data-width={`${width} centered`} size={columnSize} {gutter}>
+		{images.map((image) => {
+			const { frame, border } = image;
+			return (
+				<RevealOnScroll tag="li">
+					<ImageFrame
+						source={image}
+						fit={fitImages}
+						{border}
+						{frame}
+						{useImageAspectRatio}
+					/>
+				</RevealOnScroll>
+			);
+		})}
 	</Gallery>
 </Figure>
 

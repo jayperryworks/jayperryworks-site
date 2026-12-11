@@ -7,6 +7,8 @@
  * @param {string} [class] - classes to append to the container
  * @param {ColorRoles} [color] - the color for the image mask
  * @param {ImageSource} [image] - the image to display, e.g. handwriting scan
+ * @param {ContentWidth} [width] - how wide the pullquote should be
+ * @param {[key: string]: any} [attr] - append attributes to the container
  */
 
 // --- assets ---
@@ -15,8 +17,11 @@ import '@shared/styles/utilities/visibility.css';
 import '@shared/styles/utilities/contentWidth.css';
 
 // --- types ---
-import type { ColorRoles } from '@shared/lib/types';
-import type { ImageSource } from '@shared/lib/kirby/types';
+import type { ColorRoles, ContentWidth } from '@shared/lib/types';
+import type { ImageSource, Prominence } from '@shared/lib/kirby/types';
+
+// --- utilities ---
+import { getWidth } from '@shared/lib/kirby/helpers';
 
 // --- components ---
 import Passage from '@shared/components/blocks/Passage.astro';
@@ -29,34 +34,34 @@ const {
 	class: className = '',
 	color = 'primary',
 	width = 'default',
+	...attr
 } = Astro.props;
 
 const { dimensions, versions } = image;
 
 // create CSS variables for each image size and format, using the imageSizes above
-const maskImageVariables = Object.keys(versions).map((width, index) => {
-	if (index === 0) return false;
+const maskImageVariables = Object.keys(versions)
+	.map((width, index) => {
+		if (index === 0) return false;
 
-	return `--image-${width}: url('${versions[width]}');`;
-}).filter(Boolean);
+		return `--image-${width}: url('${versions[width]}');`;
+	})
+	.filter(Boolean);
 ---
 
 <RevealOnScroll>
 	<aside
-		class={['pullquote', className].join(' ')}
-		data-width={width}
+		class={['pullquote', className].filter(Boolean).join(' ')}
+		data-width={`${width} centered`}
 		role="presentation"
 		style={[
 			`--aspect: ${dimensions.ratio};`,
 			`--color: var(--color-${color});`,
-			].join()}
+		].join()}
+		{...attr}
 	>
 		<div class="wrapper" style={maskImageVariables.join('')}>
-			<Passage
-				class={image ? 'hide-visually' : ''}
-				typeSize="delta"
-				{text}
-			/>
+			<Passage class={image ? 'hide-visually' : ''} typeSize="delta" {text} />
 		</div>
 	</aside>
 </RevealOnScroll>

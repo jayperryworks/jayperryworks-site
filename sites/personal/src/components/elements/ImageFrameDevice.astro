@@ -28,7 +28,7 @@ const {
 	source,
 	class: className = '',
 	darkModeSource,
-	el = 'div',
+	as: El = 'div',
 	maxHeight = 75,
 	type = 'Tablet (landscape)',
 	useImageAspectRatio = false,
@@ -90,8 +90,6 @@ function calculateOuterAspectRatio(source) {
 	// create the aspect ratio CSS string
 	return `${autoAspectX} / ${autoAspectY}`;
 }
-
-const El = el;
 
 const classList = ['device-frame', device.className || '', className].join(' ');
 

@@ -3,50 +3,57 @@
  * Section block component
  * @description Display a section with nested blocks
  *
- * @param {string} slug - the ID attr
- * @param {string} shortTitle - a title used in e.g. jump navs
- * @param {boolean} sectionMarker - display a marker at the beginning
+ * @param {string} [slug] - the ID attr
+ * @param {boolean} [sectionMarker] - display a marker at the beginning
  * @param {Block[]} blocks - nested content blocks
+ * @param {ColorTheme} [theme] - color
  * @param {[key: string]: any} - append attributes to the container
  */
 
 // --- assets ---
-import '@styles/utilities/spacing.css';
+import '@shared/styles/utilities/spacing.css';
 
 // --- types ---
-import type { Block } from "@shared/lib/types";
+import type { Block } from '@shared/lib/types';
+import type { ColorTheme } from '@shared/lib/kirby/types';
 
 // --- components ---
-import { BlockList } from "@local/components/BlockList.astro";
+import BlockList from '@local/components/BlockList.astro';
+import ColorTransition from '@shared/components/meta/ColorThemeTransition.astro';
 
 // --- props ---
 const {
 	class: className,
 	slug,
 	sectionMarker = false,
+	theme,
 	blocks = [],
+
+	// unused props we don't want to render
+	width: _width,
+
 	...attr
 } = Astro.props;
 ---
 
-<section
+<ColorTransition
 	class={['section', className].filter(Boolean).join(' ')}
-	data-marker={sectionMarker || undefined}
+	el="section"
 	data-space="outside inline"
-	id={slug}
+	data-marker={sectionMarker || undefined}
+	{...theme}
 	{...attr}
 >
-	<BlockList {blocks} />
-</section>
+	<BlockList padding="0" {blocks} />
+</ColorTransition>
 
-<style>
-	[data-marker] {
-		margin-block-start: var(--space-xwide);
+<style is:global>
+	section[data-marker] {
 		padding-block-start: var(--space-xwide);
 		position: relative;
 	}
 
-	[data-marker]::before {
+	section[data-marker]::before {
 		--width: 5ch;
 
 		content: '';

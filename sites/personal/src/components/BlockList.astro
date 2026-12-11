@@ -23,7 +23,13 @@ import Block from '@local/components/Block.astro';
 // --- utils ---
 import { reset as resetSidenoteCount } from '@shared/lib/sidenotes';
 
-const { blocks, class: className = '', ...attr } = Astro.props;
+// --- props ---
+const {
+	blocks,
+	class: className = '',
+	padding = 'outside',
+	...attr
+} = Astro.props;
 
 // reset the global sidenote count to 0
 // -> if there are sidenotes on this page, they will be numbered with 1, 2, etc.
@@ -36,44 +42,67 @@ resetSidenoteCount();
  * @returns {string}
  */
 function setBlockTypeAttr(type) {
-	const classes = {
+	const types = {
+		// text-type blocks
 		passage: 'text',
 		blockQuote: 'text',
 		heading: 'heading',
 		aside: 'text',
+
+		// section-type blocks
+		billboard: 'section',
+		section: 'section',
 	};
 
-	return classes[type] || 'default';
+	return types[type] || 'default';
 }
+
+const style =
+	padding !== 'none' ? `--padding: var(--space-${padding});` : `--padding: 0;`;
 ---
 
-<div class={['block-list', className].filter(Boolean).join(' ')}>
-	{
-		body.map((block) => (
-			<Block
-				data-block={setBlockTypeAttr(block.type)}
-				{block}
-			/>
-		))
-	}
+<div
+	class={['block-list', className].filter(Boolean).join(' ')}
+	{style}
+	{...attr}
+>
+	{blocks.map((block) => (
+		<div data-block-type={setBlockTypeAttr(block.type)}>
+			<Block {block} />
+		</div>
+	))}
 </div>
 
 <style>
-	.block-list > :global([data-block] + [data-block]) {
+	.block-list > :global([data-block-type] + [data-block-type]) {
 		padding-block-start: var(--space-wide);
 	}
 
 	/* --- spacing between different types of blocks --- */
-	.block-list :global([data-block~='heading'] + [data-block~='heading']) {
+	.block-list
+		:global([data-block-type~='heading'] + [data-block-type~='heading']) {
 		padding-block-start: var(--space-xnarrow);
 	}
 
-	.block-list :global([data-block~='heading'] + [data-block~='text']) {
+	.block-list
+		:global([data-block-type~='heading'] + [data-block-type~='text']) {
 		padding-block-start: var(--space-narrow);
 	}
 
 	/* when two blocks of text follow one another, add "invisible" spacing between so they feel like one continuous flow of text */
-	.block-list :global([data-block~='text'] + [data-block~='text']) {
+	.block-list :global([data-block-type~='text'] + [data-block-type~='text']) {
 		padding-block-start: var(--space-medium);
+	}
+
+	.block-list :global([data-block-type] + [data-block-type~='section']) {
+		padding-block-start: var(--space-xwide);
+	}
+
+	.block-list :global([data-block-type]) {
+		padding-inline: var(--padding);
+	}
+
+	.block-list :global([data-block-type~='section']) {
+		padding-inline: 0;
 	}
 </style>

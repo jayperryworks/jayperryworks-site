@@ -4,6 +4,7 @@
  * - Display an image with a specific frame
  *
  * @param {ImageSource} source - image source data from Prismic
+ * @param {string} [as] - HTML tag for the outer element
  * @param {boolean} [border] - flag to display a border
  * @param {ImageField} [darkModeSource] - optional dark mode image source
  * @param {ImageFit} [fit] - how to fit the image within its frame/container
@@ -22,6 +23,7 @@ import type { ImageSource } from '@shared/lib/kirby/types';
 
 const {
 	source,
+	as = 'figure',
 	border,
 	darkModeSource,
 	fit,
@@ -59,6 +61,7 @@ const imageComponents = {
 		component: ImageFrameWall,
 		props: {
 			type: 'matte',
+			as,
 			darkModeSource,
 			maxHeight,
 			source,
@@ -68,6 +71,7 @@ const imageComponents = {
 		component: ImageFrameWall,
 		props: {
 			type: 'frame',
+			as,
 			darkModeSource,
 			maxHeight,
 			source,
@@ -77,6 +81,7 @@ const imageComponents = {
 		component: ImageFrameWall,
 		props: {
 			type: 'panel',
+			as,
 			darkModeSource,
 			maxHeight,
 			source,
@@ -86,6 +91,7 @@ const imageComponents = {
 		component: ImageFrameDevice,
 		props: {
 			type: 'Phone',
+			as,
 			darkModeSource,
 			maxHeight,
 			source,
@@ -96,6 +102,7 @@ const imageComponents = {
 		component: ImageFrameDevice,
 		props: {
 			type: 'Tablet (landscape)',
+			as,
 			darkModeSource,
 			maxHeight,
 			source,
@@ -106,6 +113,7 @@ const imageComponents = {
 		component: ImageFrameDevice,
 		props: {
 			type: 'Tablet (portrait)',
+			as,
 			darkModeSource,
 			maxHeight,
 			source,
