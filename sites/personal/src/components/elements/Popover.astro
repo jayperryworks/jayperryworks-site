@@ -1,6 +1,6 @@
 ---
 /**
- * Tooltip component
+ * Popover component
  * @description Render a small, non-focus-trapping popup
  *
  * @param {Align} [alignX = 'center'] - align the tooltip to its anchor horizontally
@@ -13,7 +13,7 @@
  * @param {string} [minWidth = '12rem'] - the min width of the popover
  * @param {boolean} [pointer = false] - render a little pointer
  * @param {boolean} [show = false] - make the popup visible.
- * @param {[key: string]: any} [attrs] - append attributes to the containers
+ * @param {[key: string]: string} [attrs] - append attributes to the containers
  */
 
 // --- types ---
@@ -33,7 +33,7 @@ const {
 	...attrs
 } = Astro.props;
 
-const classList = ['tooltip', className].filter(Boolean).join(' ');
+const classList = ['popover', className].filter(Boolean).join(' ');
 
 const alignValues = {
 	above: 'block-start',
@@ -64,7 +64,7 @@ const alignValues = {
 </El>
 
 <style>
-	.tooltip {
+	.popover {
 		--bg: var(--color-island);
 		--border: var(--color-border);
 		--max-width: 18rem;
@@ -92,20 +92,20 @@ const alignValues = {
 		transition-timing-function: ease-in-out;
 	}
 
-	.tooltip:popover-open {
+	.popover:popover-open {
 		opacity: 1;
 		transform: translateY(0);
 	}
 
 	@starting-style {
-		.tooltip:popover-open {
+		.popover:popover-open {
 			opacity: 0;
 			transform: translateY(-0.5rem);
 		}
 	}
 
-	.tooltip[data-pointer]::before,
-	.tooltip[data-pointer]::after {
+	.popover[data-pointer]::before,
+	.popover[data-pointer]::after {
 		border-inline-end: var(--pointer-size) solid transparent;
 		border-inline-start: var(--pointer-size) solid transparent;
 		content: '';
@@ -116,7 +116,7 @@ const alignValues = {
 	}
 
 	@supports (anchor-name: --x) {
-		.tooltip {
+		.popover {
 			position-area: var(--align-y, 'block-start') var(--align-x, 'span-all');
 			position-try-fallbacks: flip-inline; /* flip-block breaking in Safari ATM */
 		}
@@ -124,14 +124,14 @@ const alignValues = {
 
 	@supports not (anchor-name: --x) {
 		/* If anchor positioning is not supported, display the popup in the center of the window */
-		.tooltip {
+		.popover {
 			inset-block-start: 50%;
 			inset-inline-start: 50%;
 			position: fixed;
 			transform: translate(-50%, -50%);
 		}
 
-		.tooltip::backdrop {
+		.popover::backdrop {
 			background-color: oklch(from var(--color-surface) l c h / 0.4);
 		}
 	}
@@ -153,12 +153,12 @@ const alignValues = {
 		transform: translateX(-50%);
 	}
 
-	.tooltip[data-pointer]::before {
+	.popover[data-pointer]::before {
 		border-block-start: var(--pointer-size) solid var(--border);
 		inset-block-end: calc(var(--pointer-size) * -1);
 	}
 
-	.tooltip[data-pointer]::after {
+	.popover[data-pointer]::after {
 		border-block-start: var(--pointer-size) solid var(--bg);
 		inset-block-end: calc((var(--pointer-size) - 0.1em) * -1);
 	}
@@ -185,28 +185,28 @@ const alignValues = {
 		transform: translateX(-50%);
 	}
 
-	.tooltip.show {
+	.popover.show {
 		--show: 1;
 		pointer-events: all;
 	}
 
 	@media screen and (min-width: 45em) {
 		/* widen spacing a little on larger screens, where there's more outside room */
-		.tooltip {
+		.popover {
 			--pointer-margin: var(--space-narrow);
 		}
 	}
 
 	@media screen and (min-width: 80em) {
 		/* move all tooltips to be centered on large screens */
-		.tooltip[data-align-x] {
+		.popover[data-align-x] {
 			inset-inline-start: 50%;
 			text-align: center;
 			transform: translateX(-50%);
 		}
 
-		.tooltip[data-align-x][data-pointer]::before,
-		.tooltip[data-align-x][data-pointer]::after {
+		.popover[data-align-x][data-pointer]::before,
+		.popover[data-align-x][data-pointer]::after {
 			inset-inline-start: 50%;
 			transform: translateX(-50%);
 		}

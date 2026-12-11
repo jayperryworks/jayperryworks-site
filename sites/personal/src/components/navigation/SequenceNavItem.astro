@@ -1,0 +1,103 @@
+---
+/**
+ * Display a linked item inside the Sequence Nav parent component
+ *
+ * @param {string} href - the link url
+ * @param {boolean} [complete] - state flag: is this a previous ("completed") item?
+ * @param {boolean} [current] - state flag: is this the current item?
+ * @param {boolean} [next] - state flag: is this the next (upcoming) item?
+ * @param {Align} [tooltipAlign] - how to align the tooltip label
+ * @param {[key: string]: string} [attr] - append attributes
+ */
+
+// --- assets ---
+import '@shared/styles/utilities/type.css';
+import '@shared/styles/tokens/spacing.css';
+
+// --- types ---
+import type { Align } from '@shared/lib/types';
+
+// --- components ---
+import Dot from '@local/components/elements/Dot.astro';
+import Tooltip from '@shared/components/elements/Tooltip.astro';
+
+// --- props ---
+const {
+	complete = false,
+	current = false,
+	next = false,
+	href,
+	tooltipAlign = 'center',
+	...attr
+} = Astro.props;
+
+const state = [complete && 'complete', current && 'current', next && 'next']
+	.filter(Boolean)
+	.join(' ');
+
+let highlight = 'hover';
+if (complete || current) highlight = 'on';
+if (next) highlight = 'flashing';
+---
+
+<li class="sequence-nav-item" {...attr}>
+	<Dot as="a" class="link" data-state={state} {highlight} {href}>
+		<Tooltip class="tooltip" align={tooltipAlign}>
+			<slot />
+		</Tooltip>
+	</Dot>
+</li>
+
+<style>
+	.sequence-nav-item {
+		display: block;
+		margin-block-start: 0;
+	}
+
+	.sequence-nav-item + .sequence-nav-item {
+		display: flex;
+		align-items: center;
+		flex: 1;
+	}
+
+	/* the connecting line between items */
+	.sequence-nav-item + .sequence-nav-item::before {
+		--thickness: 1px;
+
+		background-color: var(--color-secondary);
+		content: '';
+		display: block;
+		flex: 1;
+		height: var(--thickness);
+	}
+
+	.sequence-nav-item :global(.link) {
+		--size: 2em;
+
+		position: relative;
+	}
+
+	.sequence-nav-item :global([data-state~='current']),
+	.sequence-nav-item :global([data-state~='next']) {
+		--color: var(--color-highlight);
+	}
+
+	.sequence-nav-item :global([data-state~='current']),
+	.sequence-nav-item :global([data-state~='next']) {
+		--border-color: var(--color-primary);
+	}
+
+	.sequence-nav-item :global([data-state~='complete']) {
+		--color: var(--color-secondary);
+	}
+
+	.sequence-nav-item :global(.link:hover) {
+		--border-color: var(--color-primary);
+		--color: var(--color-primary);
+	}
+
+	/* reveal the tooltip when a link is hovered */
+	:global(.link:hover .tooltip) {
+		--show: 1;
+	}
+</style>

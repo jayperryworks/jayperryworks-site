@@ -24,7 +24,7 @@ import type { ContentWidth } from '@shared/lib/types';
 // --- components ---
 import RenderedText from '@local/components/elements/RenderedText.astro';
 import Heading from '@shared/components/blocks/Heading.astro';
-import Tooltip from '@local/components/elements/Tooltip.astro';
+import Popover from '@local/components/elements/Popover.astro';
 
 // --- props ---
 const {
@@ -46,7 +46,7 @@ const {
 		</Heading>
 		<ol class="list">
 			{notes.filter(Boolean).map(({ id, text: markdown }) => (
-				<Tooltip
+				<Popover
 					alignY="below"
 					anchor={sidenotes.getAnchorName(id)}
 					as="li"
@@ -55,7 +55,7 @@ const {
 					maxWidth="var(--content-width-narrow)"
 				>
 					<RenderedText {markdown} />
-				</Tooltip>
+				</Popover>
 			))}
 		</ol>
 	</aside>

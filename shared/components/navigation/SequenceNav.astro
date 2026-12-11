@@ -1,17 +1,22 @@
 ---
+/**
+ * Render a horizontal nav for a sequence of links
+ *
+ * @param {string} [class] - append classes to the container
+ * @param {[key: string]: string} - append attributes to the container
+ */
+
+// --- assets ---
 import '@shared/styles/tokens/borders.css';
 import '@shared/styles/tokens/spacing.css';
 
-export interface Props {
-	class?: string;
-}
+// --- props ---
+const { class: className = '', ...attr } = Astro.props;
 
-const { class: className = '' } = Astro.props as Props;
-
-const classList = ['sequence-nav', className].join(' ');
+const classList = ['sequence-nav', className].filter(Boolean).join(' ');
 ---
 
-<div class={classList}>
+<div class={classList} {...attr}>
 	<ol class="list">
 		<slot />
 	</ol>
