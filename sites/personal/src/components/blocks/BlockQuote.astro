@@ -1,0 +1,59 @@
+---
+/**
+ * Block quote component
+ * - display a long quote in editorial text
+ *
+ * @param {string} text - body text
+ * @param {string} [attribution] - optional credit for the author
+ * @param {string} [class] - append classes to the container
+ * @param {[key: string]: any} [attr] - append attributes to the container
+ */
+
+// --- assets ---
+import '@shared/styles/tokens/spacing.css';
+import '@shared/styles/utilities/contentWidth.css';
+import '@shared/styles/utilities/spacing.css';
+
+// --- components ---
+import Passage from '@local/components/blocks/Passage.astro';
+
+// --- props ---
+const {
+	text,
+	attribution,
+	class: className = '',
+
+	// unused props we don't want to render
+	// - no width prop because it is always 'default'
+	width: _width,
+
+	...attr
+} = Astro.props;
+---
+
+<blockquote class={className} data-width="default centered" {...attr}>
+	{/* allow raw HTML so <br> tags get rendered */}
+	<Passage allowHTML={true} class="text" {text} />
+	{attribution && (
+		<cite data-type="role-accent scale-zeta">&mdash; {attribution}</cite>
+	)}
+</blockquote>
+
+<style>
+	blockquote :global(.text),
+	cite {
+		padding-inline-start: var(--space-medium);
+	}
+
+	blockquote :global(.text) {
+		font-size: 0.89em;
+		font-style: italic;
+		overflow: visible;
+	}
+
+	cite {
+		display: block;
+		padding-block-start: var(--space-medium);
+		color: var(--color-secondary);
+	}
+</style>
