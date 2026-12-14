@@ -14,6 +14,7 @@
  */
 
 // --- assets ---
+import '@shared/styles/tokens/type.css';
 import '@shared/styles/utilities/contentWidth.css';
 import '@shared/styles/utilities/type.css';
 import '@shared/styles/utilities/spacing.css';
@@ -46,15 +47,16 @@ function getScale() {
 		h5: 'epsilon',
 		h6: 'zeta',
 	};
+	// if a size prop is provided, use that
+	if (size) return `scale-${size.toLowerCase()}`;
 
 	if (subheading) {
-		if (level) return `scale-${levels[level]}`;
-		if (size) return `scale-${size.toLowerCase()}`;
-		return `scale-gamma`;
+		// otherwise, use the 'level' prop at one step below
+		return `scale-${levels[level - 1]}`;
 	}
 
-	if (size) return `scale-${size.toLowerCase()}`;
-	return undefined;
+	// otherwise, use the level prop
+	return `scale-${levels[level]}`;
 }
 ---
 
@@ -87,7 +89,7 @@ function getScale() {
 
 	[data-role~='subheading'] {
 		color: var(--color-secondary);
-		font-family: var(--type-role-accent);
+		font-family: var(--type-font-accent);
 		max-width: none; /* override the default max width for paragraphs */
 	}
 

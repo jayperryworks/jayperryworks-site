@@ -196,6 +196,8 @@ const bottomCallouts = project.callouts.filter(({ placement, show }) => {
 	if (currentPage === lastPage) return placement === 'bottom' || show === 'end';
 	return placement === 'bottom';
 });
+
+console.log(bottomCallouts);
 ---
 
 <Layout pageTitle={pageTitle} {theme} {seo}>
@@ -208,7 +210,7 @@ const bottomCallouts = project.callouts.filter(({ placement, show }) => {
 				<!-- project title -->
 				<Heading level="h1" text={project.title} />
 				{project.subtitle && (
-					<Heading level="h2" text={project.subtitle} subheading />
+					<Heading size="beta" text={project.subtitle} subheading />
 				)}
 
 				<!-- sequence nav -->
@@ -250,7 +252,7 @@ const bottomCallouts = project.callouts.filter(({ placement, show }) => {
 
 				<!-- chapter title -->
 				<div class="headline-chapter">
-					<Heading level="h3" subheading>
+					<Heading size="delta" subheading>
 						{type === 'chapter'
 							? `${project.chapterLabel} ${number}`
 							: 'Appendix'}

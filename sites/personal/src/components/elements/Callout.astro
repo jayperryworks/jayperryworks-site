@@ -30,46 +30,23 @@ import Button from '@shared/components/elements/Button.astro';
  * @param {string} link
  */
 
-const {
-	actions,
-	class: className = '',
-	description,
-	title,
-} = Astro.props;
+const { action, class: className = '', description, title } = Astro.props;
 ---
 
 <aside class={['callout', className].join(' ')}>
-	{
-		title && (
-			<Heading
-				level="h2"
-				size="gamma"
-				text={title}
-			/>
-		)
-	}
+	{title && <Heading level="h2" size="gamma" text={title} />}
 
 	<slot>
-		<RenderedText
-			allowHTML={true}
-			markdown={description}
-		/>
+		<RenderedText allowHTML={true} markdown={description} />
 	</slot>
 
-	{
-		actions?.length > 0 && (
-			<footer>
-				{actions.map(({ label, link }) => (
-					<Button
-						iconRight={arrow}
-						href={link}
-					>
-						{label}
-					</Button>
-				))}
-			</footer>
-		)
-	}
+	{action && (
+		<footer>
+			<Button iconRight={arrow} href={action.link}>
+				{action.label}
+			</Button>
+		</footer>
+	)}
 </aside>
 
 <style>
