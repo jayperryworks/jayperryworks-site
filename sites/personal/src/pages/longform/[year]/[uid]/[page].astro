@@ -196,8 +196,6 @@ const bottomCallouts = project.callouts.filter(({ placement, show }) => {
 	if (currentPage === lastPage) return placement === 'bottom' || show === 'end';
 	return placement === 'bottom';
 });
-
-console.log(bottomCallouts);
 ---
 
 <Layout pageTitle={pageTitle} {theme} {seo}>

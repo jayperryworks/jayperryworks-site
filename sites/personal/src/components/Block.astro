@@ -14,7 +14,7 @@ import { getWidth } from '@shared/lib/kirby/helpers';
 
 // --- components ---
 import Aside from '@local/components/blocks/Aside.astro';
-// import Bibliography from '@shared/components/blocks/Bibliography.astro';
+import Bibliography from '@local/components/blocks/Bibliography.astro';
 // import Billboard from '@shared/components/blocks/Billboard.astro';
 import BlockQuote from '@local/components/blocks/BlockQuote.astro';
 // import CallToAction from '@shared/components/blocks/CallToAction.astro';
@@ -42,7 +42,7 @@ const { block, class: className, ...attr } = Astro.props;
 
 const blocks = {
 	aside: Aside,
-	// bibliography: Bibliography,
+	bibliography: Bibliography,
 	// billboard: Billboard,
 	// callToAction: CallToAction,
 	// collage: Collage,

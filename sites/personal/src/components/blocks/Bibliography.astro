@@ -1,0 +1,68 @@
+---
+/**
+ * Bibliography block component
+ * @description - A list of linked sources (books, media, etc.)
+ *
+ * @prop {Object[]} items - the sources to display
+ */
+
+// --- assets ---
+import '@shared/styles/tokens/borders.css';
+import '@shared/styles/tokens/spacing.css';
+import '@shared/styles/tokens/type.css';
+import '@shared/styles/utilities/type.css';
+
+// --- components ---
+import Heading from '@local/components/blocks/Heading.astro';
+import Gallery from '@shared/components/layout/Gallery.astro';
+
+// --- props ---
+const { sources } = Astro.props;
+---
+
+<div class="bibliography">
+	<Gallery>
+		{sources.map(({ title, publication, author, mediaType, link }) => (
+			<li class="source">
+				{mediaType && (
+					<p class="media" data-type="scale-eta role-accent">
+						{mediaType}
+					</p>
+				)}
+				<div class="group">
+					{publication && (
+						<p class="series" data-type="role-display italic scale-zeta">
+							{publication}
+						</p>
+					)}
+					<Heading level="h3" data-type="scale-epsilon">
+						{link ? (
+							<a href={link} target="_blank">
+								{title}
+							</a>
+						) : (
+							title
+						)}
+					</Heading>
+				</div>
+				{author && (
+					<p class="author" data-type="role-accent scale-epsilon">
+						By {author}
+					</p>
+				)}
+			</li>
+		))}
+	</Gallery>
+</div>
+
+<style>
+	.source {
+		background-color: var(--color-island);
+		border-radius: var(--border-radius-round);
+		padding: var(--space-xnarrow) var(--space-medium) var(--space-medium);
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-xnarrow);
+		color: var(--color-secondary);
+	}
+</style>
