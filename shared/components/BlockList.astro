@@ -23,7 +23,6 @@ export interface Props {
 	numbered?: boolean;
 }
 
-
 const {
 	body,
 	class: className = '',
@@ -96,25 +95,13 @@ const sectionList = body.reduce((result: Array<any>, slice: Slice) => {
 ---
 
 <div class={['block-list', className].join(' ')}>
-	{
-		sectionList.map(({ uid, marker, blocks }) =>
-			uid ? (
-				<section
-					class={['block-list', marker ? 'section-marker' : ''].join(' ')}
-					id={uid}
-				>
-					{blocks.map((block) => (
-						<Block
-							class={[
-								getBlockClass(block.type, block.displayMode),
-								getLedeClass(block),
-							].join(' ')}
-							{block}
-						/>
-					))}
-				</section>
-			) : (
-				blocks.map((block) => (
+	{sectionList.map(({ uid, marker, blocks }) =>
+		uid ? (
+			<section
+				class={['block-list', marker ? 'section-marker' : ''].join(' ')}
+				id={uid}
+			>
+				{blocks.map((block) => (
 					<Block
 						class={[
 							getBlockClass(block.type, block.displayMode),
@@ -122,10 +109,20 @@ const sectionList = body.reduce((result: Array<any>, slice: Slice) => {
 						].join(' ')}
 						{block}
 					/>
-				))
-			),
-		)
-	}
+				))}
+			</section>
+		) : (
+			blocks.map((block) => (
+				<Block
+					class={[
+						getBlockClass(block.type, block.displayMode),
+						getLedeClass(block),
+					].join(' ')}
+					{block}
+				/>
+			))
+		),
+	)}
 </div>
 
 <style>

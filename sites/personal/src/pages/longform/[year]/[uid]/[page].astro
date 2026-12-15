@@ -47,11 +47,12 @@ export async function getStaticPaths({ paginate }) {
 				development,
 				chapter_label: chapterLabel,
 				dateCompleted,
+				dateStarted,
 				uuid,
 			} = project;
 
 			// Project params
-			const year = format(dateCompleted, 'yyyy');
+			const year = format(dateStarted, 'yyyy');
 			// todo - pull a short slug from Kirby so I don't have to pull apart the path
 			const uid = uuid.split('/').slice(-1).pop();
 

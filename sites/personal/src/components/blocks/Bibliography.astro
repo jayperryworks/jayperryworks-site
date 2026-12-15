@@ -12,6 +12,9 @@ import '@shared/styles/tokens/spacing.css';
 import '@shared/styles/tokens/type.css';
 import '@shared/styles/utilities/type.css';
 
+// --- utilities ---
+import { sentenceCase } from '@shared/lib/stringHelpers';
+
 // --- components ---
 import Heading from '@local/components/blocks/Heading.astro';
 import Gallery from '@shared/components/layout/Gallery.astro';
@@ -26,7 +29,7 @@ const { sources } = Astro.props;
 			<li class="source">
 				{mediaType && (
 					<p class="media" data-type="scale-eta role-accent">
-						{mediaType}
+						{sentenceCase(mediaType)}
 					</p>
 				)}
 				<div class="group">
