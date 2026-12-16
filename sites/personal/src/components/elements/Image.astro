@@ -47,10 +47,12 @@ const {
 const { dimensions, versions } = source;
 
 const src = Object.values(versions)[0];
-const srcset = Object.keys(versions).reduce((result, width, index) => {
-	if (index > 0) result.push(`${versions[width]} ${width}w`);
-	return result;
-}, []).join(', ');
+const srcset = Object.keys(versions)
+	.reduce((result, width, index) => {
+		if (index > 0) result.push(`${versions[width]} ${width}w`);
+		return result;
+	}, [])
+	.join(', ');
 
 const classList = ['image', className].filter(Boolean).join(' ');
 

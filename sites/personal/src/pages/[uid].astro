@@ -29,7 +29,6 @@ import type { Footnote } from '@shared/lib/kirby/types';
 // --- data & pagination ---
 export async function getStaticPaths() {
 	const pages = await fetchContent('pages');
-	console.log(pages);
 
 	try {
 		return pages.reduce((result, page) => {
@@ -37,7 +36,14 @@ export async function getStaticPaths() {
 			if (!page.sites.includes('personal')) return result;
 
 			// otherwise, return the data
-			const { body, colorTheme: theme, footnotes, seo, title, uuid: uid } = page;
+			const {
+				body,
+				colorTheme: theme,
+				footnotes,
+				seo,
+				title,
+				uuid: uid,
+			} = page;
 
 			// otherwise
 			result.push({
@@ -55,7 +61,7 @@ export async function getStaticPaths() {
 
 			return result;
 		}, []);
-	} catch(error) {
+	} catch (error) {
 		throw new Error('Error fetching top-level page data', error);
 	}
 }

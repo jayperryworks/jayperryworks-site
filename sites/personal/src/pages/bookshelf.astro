@@ -40,9 +40,8 @@ import BlockList from '@local/components/BlockList.astro';
 import Layout from '@local/layouts/Layout.astro';
 
 // fetch data from content server
-const response = await fetchContent('books');
-const { body, colorTheme, seo, series, subtitle, title } = response;
-const { preset: name, customBase: hue, customThemes: custom } = colorTheme;
+const response = await fetchContent('books', { env: 'dev' });
+const { body, colorTheme: theme, seo, series, subtitle, title } = response;
 
 // build an array of all the tags used in all the books
 const tags = aggregateBookTags(series);
@@ -68,44 +67,25 @@ function aggregateBookTags(series) {
 		}, [])
 		.sort((a, b) => a.localeCompare(b));
 }
+
+console.log(theme);
 ---
 
-<Layout
-	pageTitle={title}
-	path="bookshelf"
-	theme={{
-		custom,
-		hue,
-		name,
-	}}
-	{seo}
->
+<Layout pageTitle={title} path="bookshelf" {seo} {theme}>
 	<MainNav segment="bookshelf" />
 	<main id="main">
 		<header class="headline">
-			<Heading
-				align="center"
-				level={1}
-			>
+			<Heading align="center" level={1}>
 				{title}
 			</Heading>
-			{
-				subtitle && (
-					<Heading
-						align="center"
-						level={4}
-						subheading
-					>
-						{subtitle}
-					</Heading>
-				)
-			}
+			{subtitle && (
+				<Heading align="center" level={4} subheading>
+					{subtitle}
+				</Heading>
+			)}
 		</header>
 
-		<BlockList
-			{body}
-			showLedeStyle
-		/>
+		<BlockList blocks={body} showLedeStyle />
 
 		<div class="wrapper">
 			<jp-filter-and-sort>
@@ -119,29 +99,18 @@ function aggregateBookTags(series) {
 						>
 							Tags
 						</Button>
-						<ul
-							class="tags"
-							hidden
-						>
-							{
-								tags.map((tag) => (
-									<li class="tag-item">
-										<Pill
-											data={{ tag }}
-											label={tag}
-										/>
-									</li>
-								))
-							}
+						<ul class="tags" hidden>
+							{tags.map((tag) => (
+								<li class="tag-item">
+									<Pill data={{ tag }} label={tag} />
+								</li>
+							))}
 						</ul>
 					</div>
 				</template>
 
 				<template id="empty">
-					<Aside
-						class="empty"
-						hidden
-					>
+					<Aside class="empty" hidden>
 						<Passage>
 							Sorry, I haven't read any books yet with all of those tags.
 						</Passage>
@@ -149,54 +118,47 @@ function aggregateBookTags(series) {
 				</template>
 
 				<div class="books">
-					{
-						series.map((series) => (
-							<section
-								class="section"
-								id={series.uuid && series.uuid.split('/').pop()}
-								data-tags={series?.tags?.join(', ')}
-							>
-								{series.title && (
-									<Heading
-										align="center"
-										class="type-scale-gamma"
-									>
-										<span class="series-label">Series:</span> {series.title}
-									</Heading>
-								)}
-								<Gallery gutter="xnarrow">
-									{series.books
-										.filter((b) => b !== undefined)
-										.map((book) => (
-											<li
-												class="item"
-												data-series={book?.series}
-												data-tags={book?.tags?.join(', ')}
-												id={book.uid}
+					{series.map((series) => (
+						<section
+							class="section"
+							id={series.uuid && series.uuid.split('/').pop()}
+							data-tags={series?.tags?.join(', ')}
+						>
+							{series.title && (
+								<Heading align="center" class="type-scale-gamma">
+									<span class="series-label">Series:</span> {series.title}
+								</Heading>
+							)}
+							<Gallery gutter="xnarrow">
+								{series.books
+									.filter((b) => b !== undefined)
+									.map((book) => (
+										<li
+											class="item"
+											data-series={book?.series}
+											data-tags={book?.tags?.join(', ')}
+											id={book.uid}
+										>
+											<BookCard
+												author={book.author}
+												cover={book.covers?.[0]}
+												links={book.links}
+												title={book.title}
 											>
-												<BookCard
-													author={book.author}
-													cover={book.covers?.[0]}
-													links={book.links}
-													title={book.title}
-												>
-													{book.publishers && book.publishDate && (
-														<p
-															slot="metadata"
-															class="metadata type-role-accent type-scale-zeta"
-														>
-															{[book.publishers[0], book.publishDate].join(
-																', ',
-															)}
-														</p>
-													)}
-												</BookCard>
-											</li>
-										))}
-								</Gallery>
-							</section>
-						))
-					}
+												{book.publishers && book.publishDate && (
+													<p
+														slot="metadata"
+														class="metadata type-role-accent type-scale-zeta"
+													>
+														{[book.publishers[0], book.publishDate].join(', ')}
+													</p>
+												)}
+											</BookCard>
+										</li>
+									))}
+							</Gallery>
+						</section>
+					))}
 				</div>
 			</jp-filter-and-sort>
 		</div>
