@@ -3,6 +3,9 @@
 	publish = "sites/design/dist"
 	command = "npm run design build"
 
+[buid.environments]
+	NPM_FLAGS = "--legacy-optional"
+
 [[headers]]
 	for = "/*"
 

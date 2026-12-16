@@ -3,6 +3,9 @@
 	publish = "sites/personal/dist"
 	command = "npm run personal build"
 
+[buid.environments]
+	NPM_FLAGS = "--legacy-optional"
+
 [[headers]]
 	for = "/*"
 
