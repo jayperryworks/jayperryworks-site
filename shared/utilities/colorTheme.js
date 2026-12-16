@@ -1,5 +1,4 @@
 import { oklch, formatCss } from 'culori';
-import { ColorTheme } from './kirby/types';
 
 // some brand colors (hues) that define preset themes
 export const presetHues = {
@@ -36,7 +35,7 @@ export function hexToOKLCH(hex) {
 
 /**
  * Determine if the provided theme provides a dark mode
- * @param {ColorTheme} [theme={}] - Color theme data
+ * @param {import('./kirby/types.ts').ColorTheme} [theme={}] - Color theme data
  * @returns {boolean}
  */
 export function hasDarkMode(theme = {}) {
@@ -55,7 +54,10 @@ export function hasDarkMode(theme = {}) {
 	// if a custom theme is provided, we don't use any defaults (execept relative tokens).
 	// if the custom theme object has only one item, then that mode must apply
 	// all the time, so we use no dark mode.
-	return customThemes?.length > 1 && customThemes?.some(({ mode }) => mode === 'dark');
+	return (
+		customThemes?.length > 1 &&
+		customThemes?.some(({ mode }) => mode === 'dark')
+	);
 }
 
 /**
@@ -83,7 +85,9 @@ export function setThemeStyle(options = {}) {
 		if (hueDeg) {
 			styles.push(setBaseHue(hueDeg));
 		} else {
-			throw new Error('The theme name does not match any configured color themes.');
+			throw new Error(
+				'The theme name does not match any configured color themes.',
+			);
 		}
 	}
 
