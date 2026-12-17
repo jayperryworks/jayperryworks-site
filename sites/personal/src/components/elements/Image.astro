@@ -44,9 +44,10 @@ const {
 } = Astro.props;
 
 // --- computed props ---
-const { dimensions, versions } = source;
+const { dimensions, versions = [] } = source;
+const { ratio = 1, width, height } = dimensions;
 
-const src = Object.values(versions)[0];
+const src = versions.length > 0 ? Object.values(versions)[0] : '';
 const srcset = Object.keys(versions)
 	.reduce((result, width, index) => {
 		if (index > 0) result.push(`${versions[width]} ${width}w`);
@@ -57,7 +58,7 @@ const srcset = Object.keys(versions)
 const classList = ['image', className].filter(Boolean).join(' ');
 
 const styleList = arrayToPunctatedString([
-	`--aspect-ratio: ${aspectRatio || dimensions.ratio};`,
+	`--aspect-ratio: ${aspectRatio || ratio};`,
 	maxHeight ? `--max-height: ${maxHeight};` : false,
 	position ? `--object-position: ${position};` : false,
 	style,
@@ -69,14 +70,14 @@ const styleList = arrayToPunctatedString([
 	data-fit={[fit, maxHeight && 'limit-height'].filter(Boolean).join(' ')}
 	data-border={border === true ? 'true' : undefined}
 	decoding="async"
-	height={dimensions.height}
 	loading="lazy"
 	style={styleList}
-	width={dimensions.width}
+	{height}
 	{alt}
 	{sizes}
 	{src}
 	{srcset}
+	{width}
 />
 
 <style>
