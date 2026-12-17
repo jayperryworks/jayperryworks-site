@@ -36,7 +36,7 @@ import type { Align } from '@shared/lib/types';
 // Using 'nested pagination' to generate 'chapter' pages for each longform project
 // -> https://docs.astro.build/en/core-concepts/routing/#nested-pagination
 export async function getStaticPaths({ paginate }) {
-	const projectsResponse = await fetchContent('longform', { env: 'dev' });
+	const projectsResponse = await fetchContent('longform');
 
 	try {
 		// Loop over each project and create a massaged list of chapters to be paginated
