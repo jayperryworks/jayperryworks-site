@@ -1,6 +1,5 @@
 import { createLogger } from 'vite';
 import { defineConfig } from 'astro/config';
-import netlify from '@astrojs/netlify';
 import sharedConfig from '../../shared/shared.astro.config';
 import sitemap from '@astrojs/sitemap';
 import svgLoader from 'vite-svg-loader';

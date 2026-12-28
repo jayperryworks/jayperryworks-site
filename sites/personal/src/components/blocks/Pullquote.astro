@@ -44,7 +44,7 @@ const maskImageVariables = Object.keys(versions)
 	.map((width, index) => {
 		if (index === 0) return false;
 
-		return `--image-${width}: url('${versions[width]}');`;
+		return `--mask-${width}: url('${versions[width]}');`;
 	})
 	.filter(Boolean);
 ---
@@ -54,13 +54,16 @@ const maskImageVariables = Object.keys(versions)
 		class={['pullquote', className].filter(Boolean).join(' ')}
 		data-width={`${width} centered`}
 		role="presentation"
-		style={[
-			`--aspect: ${dimensions.ratio};`,
-			`--color: var(--color-${color});`,
-		].join()}
 		{...attr}
 	>
-		<div class="wrapper" style={maskImageVariables.join('')}>
+		<div
+			class="wrapper"
+			style={[
+				`--aspect: ${dimensions.ratio};`,
+				`--color: var(--color-${color});`,
+				...maskImageVariables,
+			].join('')}
+		>
 			<Passage class={image ? 'hide-visually' : ''} typeSize="delta" {text} />
 		</div>
 	</aside>
@@ -74,12 +77,12 @@ const maskImageVariables = Object.keys(versions)
 	}
 
 	.wrapper {
-		--image: var(--image-800);
+		--mask: var(--mask-800);
 
 		aspect-ratio: var(--aspect);
 		background-color: var(--color, currentColor);
 		flex: 1;
-		mask-image: var(--image);
+		mask-image: var(--mask);
 		mask-position: 50%;
 		mask-repeat: no-repeat;
 		mask-size: contain;
@@ -87,19 +90,19 @@ const maskImageVariables = Object.keys(versions)
 
 	@container pullquote (width > 400px) {
 		.wrapper {
-			--image: var(--image-1024);
+			--mask: var(--mask-1024);
 		}
 	}
 
 	@container pullquote (width > 800px) {
 		.wrapper {
-			--image: var(--image-1440);
+			--mask: var(--mask-1440);
 		}
 	}
 
 	@container pullquote (width > 1024px) {
 		.wrapper {
-			--image: var(--image-2048);
+			--mask: var(--mask-2048);
 		}
 	}
 </style>
